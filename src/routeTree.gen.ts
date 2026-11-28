@@ -34,6 +34,7 @@ import { Route as AdminBillingRouteImport } from './routes/admin/billing'
 import { Route as AdminEmailRouteImport } from './routes/admin/email'
 import { Route as AdminMarketingRouteImport } from './routes/admin/marketing'
 import { Route as AdminReadinessRouteImport } from './routes/admin/readiness'
+import { Route as AdminSalesRouteImport } from './routes/admin/sales'
 import { Route as AdminStoreRouteImport } from './routes/admin/store'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
@@ -200,6 +201,11 @@ const AdminMarketingRoute = AdminMarketingRouteImport.update({
 const AdminReadinessRoute = AdminReadinessRouteImport.update({
   id: '/readiness',
   path: '/readiness',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminSalesRoute = AdminSalesRouteImport.update({
+  id: '/sales',
+  path: '/sales',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminStoreRoute = AdminStoreRouteImport.update({
@@ -441,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/admin/email': typeof AdminEmailRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/readiness': typeof AdminReadinessRoute
+  '/admin/sales': typeof AdminSalesRoute
   '/admin/store': typeof AdminStoreRoute
   '/admin/users': typeof AdminUsersRoute
   '/dashboard/$': typeof DashboardSplatRoute
@@ -508,6 +515,7 @@ export interface FileRoutesByTo {
   '/admin/email': typeof AdminEmailRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/readiness': typeof AdminReadinessRoute
+  '/admin/sales': typeof AdminSalesRoute
   '/admin/store': typeof AdminStoreRoute
   '/admin/users': typeof AdminUsersRoute
   '/dashboard/$': typeof DashboardSplatRoute
@@ -578,6 +586,7 @@ export interface FileRoutesById {
   '/admin/email': typeof AdminEmailRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/readiness': typeof AdminReadinessRoute
+  '/admin/sales': typeof AdminSalesRoute
   '/admin/store': typeof AdminStoreRoute
   '/admin/users': typeof AdminUsersRoute
   '/dashboard/$': typeof DashboardSplatRoute
@@ -649,6 +658,7 @@ export interface FileRouteTypes {
     | '/admin/email'
     | '/admin/marketing'
     | '/admin/readiness'
+    | '/admin/sales'
     | '/admin/store'
     | '/admin/users'
     | '/dashboard/$'
@@ -716,6 +726,7 @@ export interface FileRouteTypes {
     | '/admin/email'
     | '/admin/marketing'
     | '/admin/readiness'
+    | '/admin/sales'
     | '/admin/store'
     | '/admin/users'
     | '/dashboard/$'
@@ -785,6 +796,7 @@ export interface FileRouteTypes {
     | '/admin/email'
     | '/admin/marketing'
     | '/admin/readiness'
+    | '/admin/sales'
     | '/admin/store'
     | '/admin/users'
     | '/dashboard/$'
@@ -1049,6 +1061,13 @@ declare module '@tanstack/react-router' {
       path: '/readiness'
       fullPath: '/admin/readiness'
       preLoaderRoute: typeof AdminReadinessRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/sales': {
+      id: '/admin/sales'
+      path: '/sales'
+      fullPath: '/admin/sales'
+      preLoaderRoute: typeof AdminSalesRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/store': {
@@ -1356,6 +1375,7 @@ interface AdminRouteRouteChildren {
   AdminEmailRoute: typeof AdminEmailRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminReadinessRoute: typeof AdminReadinessRoute
+  AdminSalesRoute: typeof AdminSalesRoute
   AdminStoreRoute: typeof AdminStoreRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -1370,6 +1390,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminEmailRoute: AdminEmailRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminReadinessRoute: AdminReadinessRoute,
+  AdminSalesRoute: AdminSalesRoute,
   AdminStoreRoute: AdminStoreRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,

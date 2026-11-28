@@ -2455,6 +2455,406 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_contacts: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          is_decision_maker: boolean
+          linkedin_url: string | null
+          notes: string | null
+          opted_out_at: string | null
+          prospect_id: string
+          title: string | null
+          verified_at: string | null
+          verified_source_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          is_decision_maker?: boolean
+          linkedin_url?: string | null
+          notes?: string | null
+          opted_out_at?: string | null
+          prospect_id: string
+          title?: string | null
+          verified_at?: string | null
+          verified_source_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          is_decision_maker?: boolean
+          linkedin_url?: string | null
+          notes?: string | null
+          opted_out_at?: string | null
+          prospect_id?: string
+          title?: string | null
+          verified_at?: string | null
+          verified_source_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_contacts_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "sales_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_lead_links: {
+        Row: {
+          created_at: string
+          id: string
+          prospect_id: string
+          source_id: string
+          source_table: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          prospect_id: string
+          source_id: string
+          source_table: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          prospect_id?: string
+          source_id?: string
+          source_table?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_lead_links_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "sales_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_notes: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          prospect_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          prospect_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          prospect_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_notes_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "sales_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_onboarding_checks: {
+        Row: {
+          done_at: string
+          id: string
+          linked_organization_id: string
+          milestone_day: number
+          note: string | null
+        }
+        Insert: {
+          done_at?: string
+          id?: string
+          linked_organization_id: string
+          milestone_day: number
+          note?: string | null
+        }
+        Update: {
+          done_at?: string
+          id?: string
+          linked_organization_id?: string
+          milestone_day?: number
+          note?: string | null
+        }
+        Relationships: []
+      }
+      sales_outreach_drafts: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          body: string
+          channel: string
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          prospect_id: string
+          rejected_reason: string | null
+          sent_at: string | null
+          status: string
+          subject: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          body: string
+          channel?: string
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          prospect_id: string
+          rejected_reason?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          body?: string
+          channel?: string
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          prospect_id?: string
+          rejected_reason?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_outreach_drafts_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "sales_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_outreach_drafts_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "sales_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_prospects: {
+        Row: {
+          city: string | null
+          created_at: string
+          created_by: string | null
+          estimated_value_cents: number | null
+          hrsa_directory_url: string | null
+          id: string
+          is_fqhc: boolean | null
+          kind: string
+          linked_organization_id: string | null
+          name: string
+          next_action: string | null
+          next_action_due: string | null
+          opt_out_reason: string | null
+          opted_out_at: string | null
+          partner_type: string | null
+          research_notes: string | null
+          site_count: number | null
+          source_date: string | null
+          source_url: string | null
+          stage: string
+          state: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          estimated_value_cents?: number | null
+          hrsa_directory_url?: string | null
+          id?: string
+          is_fqhc?: boolean | null
+          kind?: string
+          linked_organization_id?: string | null
+          name: string
+          next_action?: string | null
+          next_action_due?: string | null
+          opt_out_reason?: string | null
+          opted_out_at?: string | null
+          partner_type?: string | null
+          research_notes?: string | null
+          site_count?: number | null
+          source_date?: string | null
+          source_url?: string | null
+          stage?: string
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          estimated_value_cents?: number | null
+          hrsa_directory_url?: string | null
+          id?: string
+          is_fqhc?: boolean | null
+          kind?: string
+          linked_organization_id?: string | null
+          name?: string
+          next_action?: string | null
+          next_action_due?: string | null
+          opt_out_reason?: string | null
+          opted_out_at?: string | null
+          partner_type?: string | null
+          research_notes?: string | null
+          site_count?: number | null
+          source_date?: string | null
+          source_url?: string | null
+          stage?: string
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      sales_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      sales_stage_history: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          from_stage: string | null
+          id: string
+          prospect_id: string
+          to_stage: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          from_stage?: string | null
+          id?: string
+          prospect_id: string
+          to_stage: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          from_stage?: string | null
+          id?: string
+          prospect_id?: string
+          to_stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_stage_history_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "sales_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_suppressions: {
+        Row: {
+          created_at: string
+          domain: string | null
+          email: string | null
+          id: string
+          reason: string | null
+        }
+        Insert: {
+          created_at?: string
+          domain?: string | null
+          email?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          created_at?: string
+          domain?: string | null
+          email?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      sales_tasks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          due_date: string | null
+          id: string
+          prospect_id: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          prospect_id?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          prospect_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_tasks_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "sales_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sites: {
         Row: {
           address: string | null

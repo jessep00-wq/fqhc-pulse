@@ -64,6 +64,13 @@
       "when": 1795631768833,
       "tag": "0008_guard_admin_organization_delete_coverage",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795897163928,
+      "tag": "0009_sales_command_center",
+      "breakpoints": true
     }
   ]
 }

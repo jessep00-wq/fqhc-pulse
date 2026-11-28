@@ -1,0 +1,40 @@
+import { Navigate } from "@/lib/router-compat";
+import { useUserRole } from "@/hooks/useUserRole";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Today } from "./Today";
+import { Inbound } from "./Inbound";
+import { Pipeline } from "./Pipeline";
+import { Outreach } from "./Outreach";
+import { Onboarding, Revenue } from "./Accounts";
+import { Setup } from "./Setup";
+
+export const SALES_TABS = ["today", "inbound", "pipeline", "outreach", "partners", "onboarding", "revenue", "setup"] as const;
+const LABEL: Record<string, string> = { today: "Today", inbound: "Inbound", pipeline: "Pipeline", outreach: "Outreach", partners: "Partners", onboarding: "Onboarding", revenue: "Revenue", setup: "Setup" };
+
+export function SalesCommandCenter({ tab, onTab }: { tab: string; onTab: (t: string) => void }) {
+  const { isFounderAdmin, loading } = useUserRole();
+  if (loading) return null;
+  if (!isFounderAdmin) return <Navigate to="/admin" replace />;
+  const current = (SALES_TABS as readonly string[]).includes(tab) ? tab : "today";
+  return (
+    <div className="space-y-4 p-4 md:p-6">
+      <div>
+        <h1 className="text-2xl font-bold">Sales Command Center</h1>
+        <p className="text-sm text-muted-foreground">Private to founder admins. Real records only. Nothing is sent from here.</p>
+      </div>
+      <Tabs value={current} onValueChange={onTab}>
+        <TabsList className="flex h-auto flex-wrap justify-start">
+          {SALES_TABS.map((t) => <TabsTrigger key={t} value={t}>{LABEL[t]}</TabsTrigger>)}
+        </TabsList>
+        <TabsContent value="today"><Today go={onTab} /></TabsContent>
+        <TabsContent value="inbound"><Inbound /></TabsContent>
+        <TabsContent value="pipeline"><Pipeline kind="prospect" /></TabsContent>
+        <TabsContent value="outreach"><Outreach /></TabsContent>
+        <TabsContent value="partners"><Pipeline kind="partner" /></TabsContent>
+        <TabsContent value="onboarding"><Onboarding /></TabsContent>
+        <TabsContent value="revenue"><Revenue /></TabsContent>
+        <TabsContent value="setup"><Setup /></TabsContent>
+      </Tabs>
+    </div>
+  );
+}

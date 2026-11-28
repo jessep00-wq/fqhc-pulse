@@ -1,3 +1,4 @@
+import { useUserRole } from "@/hooks/useUserRole";
 import {
   LayoutDashboard,
   Users,
@@ -9,6 +10,7 @@ import {
   Sparkles,
   Mail,
   Megaphone,
+  Target,
 } from "lucide-react";
 import { Link, useLocation } from "@/lib/router-compat";
 import { Logo } from "@/components/Logo";
@@ -38,6 +40,10 @@ const content = [
   { title: "Store", url: "/admin/store", icon: ShoppingBag },
 ];
 
+const sales = [
+  { title: "Sales Command Center", url: "/admin/sales", icon: Target },
+];
+
 const tools = [
   { title: "Marketing Agent", url: "/admin/marketing", icon: Megaphone },
   { title: "Readiness Leads", url: "/admin/readiness", icon: Sparkles },
@@ -50,6 +56,7 @@ export function AdminSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
+  const { isFounderAdmin } = useUserRole();
 
   const renderGroup = (label: string, items: typeof oversight) => (
     <SidebarGroup>
@@ -97,6 +104,7 @@ export function AdminSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
+        {isFounderAdmin && renderGroup("Sales", sales)}
         {renderGroup("Oversight", oversight)}
         {renderGroup("Content", content)}
         {renderGroup("Tools", tools)}
