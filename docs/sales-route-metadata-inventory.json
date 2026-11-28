@@ -1,0 +1,514 @@
+[
+  {
+    "route": "src/routes/[.]lovable.oauth.consent.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/__root.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/about.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/admin/$.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/account.$orgId.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/adoption.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/ai.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/billing.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/email.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/index.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/marketing.tsx",
+    "head": true,
+    "title": true,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/readiness.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/route.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/sales.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/admin/store.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/admin/users.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/auth.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/contact.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/dashboard/$.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/ai-assistant.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/ai-governance.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/audit-binder.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/barriers.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/executive-summaries.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/index.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/network.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/pdsa-lab.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/playbooks.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/qi-reports/$id.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/qi-reports/index.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/qi-reports/new.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/route.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/settings.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/dashboard/staff-tasks.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/demo.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/features/hrsa-audit-binder.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/features/index.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/features/pcmh-evidence.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/features/pdsa-cycle-manager.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/features/spc-charts.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/features/uds-tracking.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/for.operations-managers.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/for.pcmh-coordinators.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/for.qi-directors.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/how-it-works.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/index.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/invite.$token.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/manual/index.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/manual/thank-you.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/onboarding.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/pricing.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/privacy.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/readiness.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/refund-policy.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/reset-password.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/resources/$slug.tsx",
+    "head": true,
+    "title": false,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/resources/index.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/security.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/status.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/store/$slug.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/store/bundle.$slug.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/store/index.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  },
+  {
+    "route": "src/routes/store/success.tsx",
+    "head": false,
+    "title": false,
+    "description": false,
+    "og_title": false,
+    "og_description": false
+  },
+  {
+    "route": "src/routes/terms.tsx",
+    "head": true,
+    "title": true,
+    "description": true,
+    "og_title": true,
+    "og_description": true
+  }
+]

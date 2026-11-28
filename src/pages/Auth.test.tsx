@@ -2,8 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, screen, waitFor } from "@testing-library/react";
 import { renderRoutes } from "../../tests/router";
 
-let auth: { session: unknown; loading: boolean } = { session: null, loading: false };
-let org: { hasOrg: boolean; loading: boolean } = { hasOrg: false, loading: false };
+let auth: { session: unknown; loading: boolean } = {
+  session: null,
+  loading: false,
+};
+let org: { hasOrg: boolean; loading: boolean } = {
+  hasOrg: false,
+  loading: false,
+};
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => auth,
@@ -11,7 +17,9 @@ vi.mock("@/contexts/AuthContext", () => ({
 vi.mock("@/contexts/OrgContext", () => ({
   useOrg: () => org,
 }));
-vi.mock("@/hooks/useUserRole", () => ({ useUserRole: () => ({ isAdmin: false, loading: false }) }));
+vi.mock("@/hooks/useUserRole", () => ({
+  useUserRole: () => ({ isAdmin: false, loading: false }),
+}));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {

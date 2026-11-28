@@ -98,3 +98,35 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.sales_promote_inbound(text,uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.sales_promote_inbound(text,uuid) TO authenticated,service_role;
+
+-- Validation applies even to direct Data API writes; existing rows are not rewritten.
+CREATE FUNCTION public.sales_validate_record() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$
+DECLARE row_data jsonb := to_jsonb(NEW); field text; value text; source_key text;
+BEGIN
+  FOREACH field IN ARRAY ARRAY['name','full_name','body','title'] LOOP
+    IF row_data ? field AND row_data->>field IS NOT NULL AND (length(trim(row_data->>field))=0 OR length(row_data->>field)>20000) THEN RAISE EXCEPTION 'Text must contain 1 to 20000 characters'; END IF;
+  END LOOP;
+  FOREACH field IN ARRAY ARRAY['source_url','website','linkedin_url','verified_source_url'] LOOP
+    value:=row_data->>field;
+    IF value IS NOT NULL AND (value !~* '^https?://[^[:space:]]+$' OR value ~* '^https?://[^/]*@') THEN RAISE EXCEPTION 'Evidence links must use http or https without credentials'; END IF;
+  END LOOP;
+  IF TG_TABLE_NAME='sales_contacts' THEN
+    IF NEW.is_decision_maker AND (NEW.verified_source_url IS NULL OR NEW.verified_at IS NULL) THEN RAISE EXCEPTION 'Decision makers require dated verified evidence'; END IF;
+  END IF;
+  IF TG_TABLE_NAME='sales_prospects' THEN
+    IF NEW.source_url IS NOT NULL THEN
+    source_key:=NEW.kind||'|'||lower(trim(NEW.name))||'|'||coalesce(upper(trim(NEW.state)),'')||'|'||trim(NEW.source_url);
+    PERFORM pg_advisory_xact_lock(hashtext(source_key));
+    IF EXISTS(SELECT 1 FROM public.sales_prospects p WHERE p.id<>NEW.id AND p.kind=NEW.kind AND lower(trim(p.name))=lower(trim(NEW.name)) AND coalesce(upper(trim(p.state)),'')=coalesce(upper(trim(NEW.state)),'') AND trim(p.source_url)=trim(NEW.source_url)) THEN RAISE EXCEPTION 'Duplicate sourced prospect; review the existing record without merging'; END IF;
+    END IF;
+  END IF;
+  IF row_data ? 'created_by' THEN
+    NEW:=jsonb_populate_record(NEW,jsonb_build_object('created_by',CASE WHEN TG_OP='INSERT' THEN auth.uid() ELSE (to_jsonb(OLD)->>'created_by')::uuid END));
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION public.sales_validate_record() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER sales_prospects_validate BEFORE INSERT OR UPDATE ON public.sales_prospects FOR EACH ROW EXECUTE FUNCTION public.sales_validate_record();
+CREATE TRIGGER sales_contacts_validate BEFORE INSERT OR UPDATE ON public.sales_contacts FOR EACH ROW EXECUTE FUNCTION public.sales_validate_record();
+CREATE TRIGGER sales_notes_validate BEFORE INSERT OR UPDATE ON public.sales_notes FOR EACH ROW EXECUTE FUNCTION public.sales_validate_record();
+CREATE TRIGGER sales_tasks_validate BEFORE INSERT OR UPDATE ON public.sales_tasks FOR EACH ROW EXECUTE FUNCTION public.sales_validate_record();

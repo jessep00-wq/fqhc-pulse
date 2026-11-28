@@ -1,1 +1,1 @@
-export const useServerFn=<T,>(fn:T)=>fn;
+export const useServerFn = <T>(fn: T) => fn;

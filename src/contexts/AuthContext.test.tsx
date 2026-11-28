@@ -16,11 +16,15 @@ vi.mock("@/integrations/supabase/client", () => ({
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
       signOut: vi.fn(),
-      getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-42" } }, error: null }),
+      getUser: vi
+        .fn()
+        .mockResolvedValue({ data: { user: { id: "user-42" } }, error: null }),
     },
     from: () => ({
       update: () => ({ eq: () => ({ then: (fn: () => void) => fn() }) }),
-      select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }),
+      select: () => ({
+        eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }),
+      }),
     }),
     functions: { invoke: h.invokeMock },
   },
@@ -43,19 +47,29 @@ describe("AuthContext welcome email flag", () => {
 
   it("sets the localStorage flag ONLY after send-welcome-email resolves successfully", async () => {
     h.invokeMock.mockResolvedValue({ error: null });
-    render(<AuthProvider><div /></AuthProvider>);
+    render(
+      <AuthProvider>
+        <div />
+      </AuthProvider>,
+    );
     h.capturedCb!("SIGNED_IN", SESSION);
 
     expect(window.localStorage.getItem(WELCOME_KEY)).toBeNull();
     await waitFor(() => {
       expect(window.localStorage.getItem(WELCOME_KEY)).toBe("1");
     });
-    expect(h.invokeMock).toHaveBeenCalledWith("send-welcome-email", { body: { user_id: "user-42" } });
+    expect(h.invokeMock).toHaveBeenCalledWith("send-welcome-email", {
+      body: { user_id: "user-42" },
+    });
   });
 
   it("does NOT set the flag when the welcome-email call errors", async () => {
     h.invokeMock.mockResolvedValue({ error: { message: "boom" } });
-    render(<AuthProvider><div /></AuthProvider>);
+    render(
+      <AuthProvider>
+        <div />
+      </AuthProvider>,
+    );
     h.capturedCb!("SIGNED_IN", SESSION);
     await waitFor(() => expect(h.invokeMock).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
@@ -64,7 +78,11 @@ describe("AuthContext welcome email flag", () => {
 
   it("does NOT set the flag when the welcome-email call throws", async () => {
     h.invokeMock.mockRejectedValue(new Error("network"));
-    render(<AuthProvider><div /></AuthProvider>);
+    render(
+      <AuthProvider>
+        <div />
+      </AuthProvider>,
+    );
     h.capturedCb!("SIGNED_IN", SESSION);
     await waitFor(() => expect(h.invokeMock).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
@@ -73,10 +91,16 @@ describe("AuthContext welcome email flag", () => {
 
   it("two near-simultaneous auth events request the welcome email only once", async () => {
     h.invokeMock.mockResolvedValue({ error: null });
-    render(<AuthProvider><div /></AuthProvider>);
+    render(
+      <AuthProvider>
+        <div />
+      </AuthProvider>,
+    );
     h.capturedCb!("INITIAL_SESSION", SESSION);
     h.capturedCb!("SIGNED_IN", SESSION);
-    await waitFor(() => expect(window.localStorage.getItem(WELCOME_KEY)).toBe("1"));
+    await waitFor(() =>
+      expect(window.localStorage.getItem(WELCOME_KEY)).toBe("1"),
+    );
     expect(h.invokeMock).toHaveBeenCalledTimes(1);
   });
 });

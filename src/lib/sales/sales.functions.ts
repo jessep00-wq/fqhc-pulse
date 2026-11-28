@@ -10,7 +10,8 @@ export const getSalesInbound = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertFounder(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
     const { loadInbound } = await import("./sales.server");
     return loadInbound(supabaseAdmin);
   });
@@ -19,7 +20,8 @@ export const getSalesAccounts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertFounder(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
     const { loadAccounts } = await import("./sales.server");
     return loadAccounts(supabaseAdmin);
   });
@@ -29,28 +31,57 @@ export const mutateSales = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => mutationSchema.parse(input))
   .handler(async ({ context, data }) => {
     await assertFounder(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
     const { writeSales } = await import("./salesOperations.server");
     return writeSales(context.supabase, supabaseAdmin, context.userId, data);
   });
 
 export const getApprovedOutreach = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ ids: z.array(z.string().uuid()).min(1).max(500) }).strict().parse(input))
+  .inputValidator((input: unknown) =>
+    z
+      .object({ ids: z.array(z.string().uuid()).min(1).max(500) })
+      .strict()
+      .parse(input),
+  )
   .handler(async ({ context, data }) => {
     await assertFounder(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
     const { exportOutreach } = await import("./salesOperations.server");
-    return exportOutreach(context.supabase, supabaseAdmin, [...new Set(data.ids)]);
+    return exportOutreach(context.supabase, supabaseAdmin, [
+      ...new Set(data.ids),
+    ]);
   });
 
 export const promoteSalesLead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ source: z.enum(["contact_submissions","readiness_submissions","playbook_leads","store_waitlist_signups","trial"]), sourceId: z.string().uuid() }).strict().parse(input))
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        source: z.enum([
+          "contact_submissions",
+          "readiness_submissions",
+          "playbook_leads",
+          "store_waitlist_signups",
+          "trial",
+        ]),
+        sourceId: z.string().uuid(),
+      })
+      .strict()
+      .parse(input),
+  )
   .handler(async ({ context, data }) => {
     await assertFounder(context.supabase, context.userId);
     // Transactional source-linked promotion is deliberately unavailable until the reviewed DB repair is approved.
-    const { data: id, error } = await context.supabase.rpc("sales_promote_inbound" as never, { p_source: data.source, p_source_id: data.sourceId } as never);
-    if (error) throw new Error("Safe lead promotion needs the pending database repair approved first.");
+    const { data: id, error } = await context.supabase.rpc(
+      "sales_promote_inbound" as never,
+      { p_source: data.source, p_source_id: data.sourceId } as never,
+    );
+    if (error)
+      throw new Error(
+        "Safe lead promotion needs the pending database repair approved first.",
+      );
     return { id };
   });

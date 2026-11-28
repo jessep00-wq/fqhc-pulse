@@ -1,9 +1,12 @@
-import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
-export const FOUNDER = '11111111-1111-1111-1111-111111111111';
-export const TENANT = '22222222-2222-2222-2222-222222222222';
-export const BASE_SQL = readFileSync('drizzle/migrations/0009_sales_command_center.sql', 'utf8').replace(/--> statement-breakpoint/g, '');
-export const REPAIR_SQL = readFileSync('docs/sales-repair.pending.sql', 'utf8');
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+export const FOUNDER = "11111111-1111-1111-1111-111111111111";
+export const TENANT = "22222222-2222-2222-2222-222222222222";
+export const BASE_SQL = readFileSync(
+  "drizzle/migrations/0009_sales_command_center.sql",
+  "utf8",
+).replace(/--> statement-breakpoint/g, "");
+export const REPAIR_SQL = readFileSync("docs/sales-repair.pending.sql", "utf8");
 export async function salesDb(repaired = true) {
   const db = new PGlite();
   await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth;
@@ -30,6 +33,12 @@ export async function salesDb(repaired = true) {
   if (repaired) await db.exec(REPAIR_SQL);
   return db;
 }
-export async function asRole(db: PGlite, role: 'authenticated'|'anon', userId: string|null) {
-  await db.exec(`RESET ROLE; SELECT set_config('request.jwt.claim.sub','${userId ?? ''}',false); SET ROLE ${role};`);
+export async function asRole(
+  db: PGlite,
+  role: "authenticated" | "anon",
+  userId: string | null,
+) {
+  await db.exec(
+    `RESET ROLE; SELECT set_config('request.jwt.claim.sub','${userId ?? ""}',false); SET ROLE ${role};`,
+  );
 }
