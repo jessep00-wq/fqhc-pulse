@@ -16,6 +16,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
       signOut: vi.fn(),
+      getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-42" } }, error: null }),
     },
     from: () => ({
       update: () => ({ eq: () => ({ then: (fn: () => void) => fn() }) }),
@@ -24,6 +25,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     functions: { invoke: h.invokeMock },
   },
 }));
+vi.mock("@/lib/posthog", () => ({ withPostHog: vi.fn() }));
 vi.mock("@/lib/trackEvent", () => ({ trackEvent: vi.fn() }));
 
 import { AuthProvider, __resetWelcomeInFlight } from "./AuthContext";

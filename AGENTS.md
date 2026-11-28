@@ -14,3 +14,7 @@
 - Test destructive organization deletion using the installed function bodies in disposable PGlite databases, with read-only live coverage/grant checks, because automated verification must never delete customer records or trigger signup webhooks.
 - Keep the Sales Command Center (`/admin/sales`) founder-only in `sales_*` tables with no `organization_id` column (links use `linked_organization_id`), and its rules in `src/lib/sales/salesModel.ts` with database guards in migration 0009, because CRM data must stay apart from tenant clinical records and outreach must never auto-send.
 - Revenue in the Sales Command Center counts only live, non-test subscriptions with a Stripe ID, one per organization; pipeline estimates are never mixed into MRR/ARR.
+- Sales UI writes use validated founder-authorized server functions and caller-scoped RLS clients; approved exports recheck suppression and edits require a stored revision, preventing stale approval and client-side bypasses.
+- Actual Sales revenue requires verified recurring amounts, currency, discounts and intervals; missing billing metadata is unavailable, never replaced by editable planning prices.
+- Sales browser checks run in the separate `tests/sales-harness` workspace with disposable PGlite data and test-only aliases; fixture auth and APIs must never enter the application router or production bundle.
+- Unapproved Sales SQL stays in `docs/sales-repair.pending.sql`, outside the migration journal, so isolated tests cannot apply it to the shared backend.

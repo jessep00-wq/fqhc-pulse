@@ -1,5 +1,5 @@
 // Runs the real Sales Command Center migration in a throwaway PGlite database. No live writes.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 
@@ -7,8 +7,11 @@ const FOUNDER = "11111111-1111-1111-1111-111111111111";
 const OTHER = "22222222-2222-2222-2222-222222222222";
 const migration = readFileSync("drizzle/migrations/0009_sales_command_center.sql", "utf8").replace(/--> statement-breakpoint/g, "");
 
+const databases: PGlite[] = [];
+afterEach(async () => { await Promise.all(databases.splice(0).map((db) => db.close())); });
 async function setup() {
   const db = new PGlite();
+  databases.push(db);
   await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth;
     GRANT USAGE ON SCHEMA public, auth TO authenticated, anon;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -52,11 +55,13 @@ describe("outreach approval guard", () => {
   async function draft(db: PGlite, email = "dm@clinic.org") {
     await as(db, "authenticated", FOUNDER);
     const p = await db.query<{ id: string }>(`INSERT INTO public.sales_prospects (name) VALUES ('C') RETURNING id`);
-    const c = await db.query<{ id: string }>(`INSERT INTO public.sales_contacts (prospect_id, full_name, email) VALUES ($1, 'DM', $2) RETURNING id`, [p.rows[0]!.id, email]);
-    const d = await db.query<{ id: string }>(`INSERT INTO public.sales_outreach_drafts (prospect_id, contact_id, body) VALUES ($1, $2, 'Hello') RETURNING id`, [p.rows[0]!.id, c.rows[0]!.id]);
-    return { id: d.rows[0]!.id, contact: c.rows[0]!.id };
+    const c = await db.query<{ id: string }>(`INSERT INTO public.sales_contacts (prospect_id, full_name, email) VALUES ($1, 'DM', $2) RETURNING id`, [p.rows[0]?.id, email]);
+    const d = await db.query<{ id: string }>(`INSERT INTO public.sales_outreach_drafts (prospect_id, contact_id, body) VALUES ($1, $2, 'Hello') RETURNING id`, [p.rows[0]?.id, c.rows[0]?.id]);
+    const id = d.rows[0]?.id, contact = c.rows[0]?.id;
+    if (!id || !contact) throw new Error("Fixture insert failed");
+    return { id, contact };
   }
-  const get = async (db: PGlite, id: string) => (await db.query<{ status: string; approved_at: string | null }>("SELECT status, approved_at FROM public.sales_outreach_drafts WHERE id = $1", [id])).rows[0]!;
+  const get = async (db: PGlite, id: string) => { const row = (await db.query<{ status: string; approved_at: string | null }>("SELECT status, approved_at FROM public.sales_outreach_drafts WHERE id = $1", [id])).rows[0]; if (!row) throw new Error("Fixture missing"); return row; };
 
   it("invalidates approval when the message is edited", async () => {
     const db = await setup();

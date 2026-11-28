@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { act, screen, waitFor } from "@testing-library/react";
+import { renderRoutes } from "../../tests/router";
 
 let auth: { session: unknown; loading: boolean } = { session: null, loading: false };
 let org: { hasOrg: boolean; loading: boolean } = { hasOrg: false, loading: false };
@@ -11,6 +11,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 vi.mock("@/contexts/OrgContext", () => ({
   useOrg: () => org,
 }));
+vi.mock("@/hooks/useUserRole", () => ({ useUserRole: () => ({ isAdmin: false, loading: false }) }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -40,15 +41,11 @@ vi.mock("sonner", () => ({
 import Auth from "./Auth";
 
 function renderAuth() {
-  return render(
-    <MemoryRouter initialEntries={["/auth"]}>
-      <Routes>
-        <Route path="/auth" element={<Auth />} />
-        <Route path="/dashboard" element={<div>DASH</div>} />
-        <Route path="/onboarding" element={<div>ONBOARDING</div>} />
-      </Routes>
-    </MemoryRouter>
-  );
+  return renderRoutes("/auth", {
+    "/auth": () => <Auth />,
+    "/dashboard": () => <div>DASH</div>,
+    "/onboarding": () => <div>ONBOARDING</div>,
+  });
 }
 
 describe("Auth page redirects", () => {
@@ -57,53 +54,47 @@ describe("Auth page redirects", () => {
     org = { hasOrg: false, loading: false };
   });
 
-  it("renders the auth form when unauthenticated", () => {
-    renderAuth();
+  it("renders the auth form when unauthenticated", async () => {
+    const { router } = renderAuth();
+    await act(() => router.load());
     expect(screen.queryByText("DASH")).not.toBeInTheDocument();
     expect(screen.queryByText("ONBOARDING")).not.toBeInTheDocument();
   });
 
-  it("redirects authenticated users with an org to /dashboard", () => {
+  it("redirects authenticated users with an org to /dashboard", async () => {
     auth = { session: { user: { id: "u1" } }, loading: false };
     org = { hasOrg: true, loading: false };
     renderAuth();
-    expect(screen.getByText("DASH")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("DASH")).toBeInTheDocument());
     expect(screen.queryByText("ONBOARDING")).not.toBeInTheDocument();
   });
 
-  it("redirects to /dashboard (never /onboarding) when hasOrg is transiently false", () => {
+  it("redirects to /dashboard (never /onboarding) when hasOrg is transiently false", async () => {
     // Race-condition snapshot: session present, both loadings false, hasOrg=false.
     auth = { session: { user: { id: "u1" } }, loading: false };
     org = { hasOrg: false, loading: false };
     renderAuth();
-    expect(screen.getByText("DASH")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("DASH")).toBeInTheDocument());
     expect(screen.queryByText("ONBOARDING")).not.toBeInTheDocument();
   });
 
   it("shows spinner while orgLoading, then lands on /dashboard without flashing /onboarding", async () => {
     auth = { session: { user: { id: "u1" } }, loading: false };
     org = { hasOrg: false, loading: true };
-    const { rerender } = renderAuth();
+    const { router } = renderAuth();
+    await act(() => router.load());
     // Spinner phase — no redirect, no onboarding flash.
     expect(screen.queryByText("ONBOARDING")).not.toBeInTheDocument();
     expect(screen.queryByText("DASH")).not.toBeInTheDocument();
 
     // Org finishes loading with hasOrg still false (the race shape).
     org = { hasOrg: false, loading: false };
-    rerender(
-      <MemoryRouter initialEntries={["/auth"]}>
-        <Routes>
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/dashboard" element={<div>DASH</div>} />
-          <Route path="/onboarding" element={<div>ONBOARDING</div>} />
-        </Routes>
-      </MemoryRouter>
-    );
+    await act(() => router.invalidate());
     await waitFor(() => expect(screen.getByText("DASH")).toBeInTheDocument());
     expect(screen.queryByText("ONBOARDING")).not.toBeInTheDocument();
   });
 
-  it("shows spinner while authLoading (no auth form flash, no redirect)", () => {
+  it("shows spinner while authLoading (no auth form flash, no redirect)", async () => {
     auth = { session: { user: { id: "u1" } }, loading: true };
     org = { hasOrg: false, loading: false };
     renderAuth();

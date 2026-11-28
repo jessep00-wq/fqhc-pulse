@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { STAGES, icpScore } from "@/lib/sales/salesModel";
-import { fieldClass, stageLabel, useContacts, useNotes, useProspects, useSalesWrite, useStageHistory, useTasks, useDrafts } from "./data";
+import { STAGES, icpScore, safeWebUrl } from "@/lib/sales/salesModel";
+import { useSalesClient, fieldClass, stageLabel, useContacts, useNotes, useProspects, useSalesWrite, useStageHistory, useTasks, useDrafts } from "./data";
 
 export function ProspectSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { data: prospects = [] } = useProspects();
@@ -14,20 +13,20 @@ export function ProspectSheet({ id, onClose }: { id: string | null; onClose: () 
   return (
     <Sheet open={!!p} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-        {p && <Detail key={p.id} id={p.id} />}
+        {p && <Detail key={p.id} id={p.id} p={p} />}
       </SheetContent>
     </Sheet>
   );
 }
 
-function Detail({ id }: { id: string }) {
+function Detail({ id, p }: { id: string; p: import("./data").Prospect }) {
+  const supabase = useSalesClient();
   const { data: prospects = [] } = useProspects();
   const { data: contacts = [] } = useContacts();
   const { data: notes = [] } = useNotes();
   const { data: history = [] } = useStageHistory();
   const { data: tasks = [] } = useTasks();
   const { data: drafts = [] } = useDrafts();
-  const p = prospects.find((x) => x.id === id)!;
   const [f, setF] = useState({ stage: p.stage, next_action: p.next_action ?? "", next_action_due: p.next_action_due ?? "", estimated: p.estimated_value_cents != null ? String(p.estimated_value_cents / 100) : "", site_count: p.site_count != null ? String(p.site_count) : "", state: p.state ?? "", is_fqhc: p.is_fqhc == null ? "" : String(p.is_fqhc), research_notes: p.research_notes ?? "", source_url: p.source_url ?? "", source_date: p.source_date ?? "" });
   useEffect(() => { setF((x) => ({ ...x, stage: p.stage })); }, [p.stage]);
   const mine = contacts.filter((c) => c.prospect_id === id);
@@ -83,7 +82,7 @@ function Detail({ id }: { id: string }) {
           <div key={m.id} className="rounded-md border p-2 text-sm">
             <div className="font-medium">{m.full_name}{m.is_decision_maker && <Badge className="ml-2" variant="secondary">Decision maker</Badge>}{m.opted_out_at && <Badge className="ml-2" variant="destructive">Opted out</Badge>}</div>
             <div className="text-muted-foreground">{[m.title, m.email].filter(Boolean).join(" · ")}</div>
-            {m.verified_source_url ? <a className="text-xs text-primary underline" href={m.verified_source_url} target="_blank" rel="noreferrer">Verified source ({m.verified_at})</a> : <span className="text-xs text-muted-foreground">Not verified</span>}
+            {safeWebUrl(m.verified_source_url) ? <a className="text-xs text-primary underline" href={safeWebUrl(m.verified_source_url) ?? "#"} target="_blank" rel="noreferrer">Verified source ({m.verified_at})</a> : <span className="text-xs text-muted-foreground">Not verified</span>}
             {!m.opted_out_at && <Button size="sm" variant="ghost" className="ml-2" onClick={() => contactOptOut.mutate(m.id)}>Opted out</Button>}
           </div>
         ))}
@@ -100,7 +99,7 @@ function Detail({ id }: { id: string }) {
       <section aria-label="Tasks" className="space-y-2">
         <h3 className="font-semibold">Tasks</h3>
         {tasks.filter((t) => t.prospect_id === id).map((t) => <div key={t.id} className="text-sm">{t.done_at ? "✓ " : "• "}{t.title}{t.due_date ? ` (due ${t.due_date})` : ""}</div>)}
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (task.title.trim()) addTask.mutate(undefined, { onSuccess: () => setTask({ title: "", due: "" }) }); }}>
+        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (task.title.trim()) addTask.mutate(undefined, { onSuccess: () => setTask({ title: "", due: "" }) }); }}>
           <Input aria-label="Task" placeholder="New task" value={task.title} onChange={(e) => setTask({ ...task, title: e.target.value })} />
           <Input aria-label="Task due date" type="date" className="w-40" value={task.due} onChange={(e) => setTask({ ...task, due: e.target.value })} />
           <Button type="submit" size="sm" variant="outline">Add</Button>

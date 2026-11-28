@@ -7,12 +7,24 @@ import { Pipeline } from "./Pipeline";
 import { Outreach } from "./Outreach";
 import { Onboarding, Revenue } from "./Accounts";
 import { Setup } from "./Setup";
+import { useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 
 export const SALES_TABS = ["today", "inbound", "pipeline", "outreach", "partners", "onboarding", "revenue", "setup"] as const;
 const LABEL: Record<string, string> = { today: "Today", inbound: "Inbound", pipeline: "Pipeline", outreach: "Outreach", partners: "Partners", onboarding: "Onboarding", revenue: "Revenue", setup: "Setup" };
 
 export function SalesCommandCenter({ tab, onTab }: { tab: string; onTab: (t: string) => void }) {
   const { isFounderAdmin, loading } = useUserRole();
+  const qc = useQueryClient();
+  const state = useSyncExternalStore(
+    (callback) => qc.getQueryCache().subscribe(callback),
+    () => {
+      const queries = qc.getQueryCache().getAll().filter((q) => q.queryKey[0] === "sales" && q.getObserversCount() > 0);
+      return queries.some((q) => q.state.status === "error") ? "error" : queries.some((q) => q.state.status === "pending") ? "loading" : "ready";
+    },
+    () => "loading",
+  );
   if (loading) return null;
   if (!isFounderAdmin) return <Navigate to="/admin" replace />;
   const current = (SALES_TABS as readonly string[]).includes(tab) ? tab : "today";
@@ -26,6 +38,9 @@ export function SalesCommandCenter({ tab, onTab }: { tab: string; onTab: (t: str
         <TabsList className="flex h-auto flex-wrap justify-start">
           {SALES_TABS.map((t) => <TabsTrigger key={t} value={t}>{LABEL[t]}</TabsTrigger>)}
         </TabsList>
+        {state === "loading" && <p role="status" className="py-4 text-sm text-muted-foreground">Loading sales records…</p>}
+        {state === "error" && <div role="alert" className="space-y-2 py-4 text-sm text-destructive"><p>Sales records could not be loaded. No empty counts are shown as results.</p><Button variant="outline" onClick={() => qc.refetchQueries({ queryKey: ["sales"], type: "active" })}>Retry sales records</Button></div>}
+        <div hidden={state !== "ready"}>
         <TabsContent value="today"><Today go={onTab} /></TabsContent>
         <TabsContent value="inbound"><Inbound /></TabsContent>
         <TabsContent value="pipeline"><Pipeline kind="prospect" /></TabsContent>
@@ -34,6 +49,7 @@ export function SalesCommandCenter({ tab, onTab }: { tab: string; onTab: (t: str
         <TabsContent value="onboarding"><Onboarding /></TabsContent>
         <TabsContent value="revenue"><Revenue /></TabsContent>
         <TabsContent value="setup"><Setup /></TabsContent>
+        </div>
       </Tabs>
     </div>
   );

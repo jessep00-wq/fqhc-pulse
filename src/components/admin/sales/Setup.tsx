@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HRSA_DATA_URL, HRSA_DIRECTORY_URL, LAUNCH_CHECKLIST, annualDiscountPct, parseCsv, type SalesSettings } from "@/lib/sales/salesModel";
-import { fieldClass, useDrafts, useProspects, useSalesWrite, useSettings, useSuppressions } from "./data";
+import { useSalesClient, fieldClass, useDrafts, useProspects, useSalesWrite, useSettings, useStageHistory, useSuppressions } from "./data";
 
 export function Setup() {
+  const supabase = useSalesClient();
   const { data: settings } = useSettings();
   const [s, setS] = useState<SalesSettings | null>(null);
   useEffect(() => { if (settings) setS(settings); }, [settings]);
@@ -59,30 +59,34 @@ const WEEKLY_LABEL = { prospectsResearched: "prospects researched", outreachAppr
 function WeeklyProgress({ s }: { s: SalesSettings }) {
   const { data: prospects = [] } = useProspects();
   const { data: drafts = [] } = useDrafts();
+  const { data: history = [] } = useStageHistory();
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
   const actual = {
     prospectsResearched: prospects.filter((p) => p.created_at >= weekAgo && p.source_url).length,
     outreachApproved: drafts.filter((d) => d.approved_at && d.approved_at >= weekAgo).length,
-    conversations: prospects.filter((p) => p.updated_at >= weekAgo && ["engaged", "qualified"].includes(p.stage)).length,
-    demos: prospects.filter((p) => p.updated_at >= weekAgo && p.stage === "demo").length,
+    conversations: new Set(history.filter((h) => h.changed_at >= weekAgo && h.from_stage !== null && ["engaged", "qualified"].includes(h.to_stage)).map((h) => h.prospect_id)).size,
+    demos: new Set(history.filter((h) => h.changed_at >= weekAgo && h.from_stage !== null && h.to_stage === "demo").map((h) => h.prospect_id)).size,
   };
   return (
     <Card><CardHeader><CardTitle className="text-base">This week vs targets</CardTitle></CardHeader><CardContent className="space-y-1 text-sm">
-      {(Object.keys(actual) as (keyof typeof actual)[]).map((k) => <div key={k} className="flex justify-between"><span>{WEEKLY_LABEL[k]}</span><span className={actual[k] >= s.weekly[k] ? "text-emerald-700" : ""}>{actual[k]} / {s.weekly[k]}</span></div>)}
+      {(Object.keys(actual) as (keyof typeof actual)[]).map((k) => <div key={k} className="flex justify-between"><span>{WEEKLY_LABEL[k]}</span><span className={actual[k] >= s.weekly[k] ? "text-success" : ""}>{actual[k]} / {s.weekly[k]}</span></div>)}
       <p className="pt-2 text-xs text-muted-foreground">Last 7 days. Prospects count only when they have a source link.</p>
     </CardContent></Card>
   );
 }
 
 function ImportCard() {
+  const supabase = useSalesClient();
   const [text, setText] = useState("");
-  const rows = parseCsv(text).filter((r) => r["name"]);
+  let rows: Record<string, string>[] = [];
+  let parseError = "";
+  try { rows = parseCsv(text).filter((r) => r["name"]); } catch (e) { parseError = e instanceof Error ? e.message : "Invalid CSV"; }
   const save = useSalesWrite(async () => {
     const { data: u } = await supabase.auth.getUser();
     return supabase.from("sales_prospects").insert(rows.map((r) => ({
-      name: r["name"]!, state: r["state"]?.toUpperCase().slice(0, 2) || null, city: r["city"] || null,
-      site_count: r["sites"] && !Number.isNaN(Number(r["sites"])) ? Number(r["sites"]) : null,
-      website: r["website"] || null, source_url: r["source_url"] || null, source_date: /^\d{4}-\d{2}-\d{2}$/.test(r["source_date"] ?? "") ? r["source_date"]! : null,
+      name: r["name"] ?? "", state: r["state"]?.toUpperCase() || null, city: r["city"] || null,
+      site_count: r["sites"] ? Number(r["sites"]) : null,
+      website: r["website"] || null, source_url: r["source_url"] || null, source_date: r["source_date"] || null,
       research_notes: r["notes"] || null, stage: "researched", created_by: u.user?.id ?? null,
     })));
   }, "Imported");
@@ -90,12 +94,14 @@ function ImportCard() {
     <Card><CardHeader><CardTitle className="text-base">Import your research</CardTitle></CardHeader><CardContent className="space-y-2">
       <p className="text-sm text-muted-foreground">Paste CSV with a header row: name, state, city, sites, website, source_url, source_date (YYYY-MM-DD), notes. Find centers in the <a className="text-primary underline" href={HRSA_DIRECTORY_URL} target="_blank" rel="noreferrer">HRSA directory <ExternalLink className="inline h-3 w-3" /></a> or <a className="text-primary underline" href={HRSA_DATA_URL} target="_blank" rel="noreferrer">HRSA data download <ExternalLink className="inline h-3 w-3" /></a>.</p>
       <textarea aria-label="CSV to import" className={`${fieldClass} h-28 py-2 font-mono text-xs`} value={text} onChange={(e) => setText(e.target.value)} />
+      {parseError && <p role="alert" className="text-sm text-destructive">{parseError}</p>}
       <Button disabled={!rows.length || save.isPending} onClick={() => save.mutate(undefined, { onSuccess: () => setText("") })}>Import {rows.length || ""} prospect{rows.length === 1 ? "" : "s"}</Button>
     </CardContent></Card>
   );
 }
 
 function SuppressionCard() {
+  const supabase = useSalesClient();
   const { data = [] } = useSuppressions();
   const [v, setV] = useState("");
   const add = useSalesWrite(async () => { const x = v.trim().toLowerCase(); return supabase.from("sales_suppressions").insert(x.includes("@") ? { email: x, reason: "Do not contact" } : { domain: x.replace(/^@/, ""), reason: "Do not contact" }); }, "Added to do-not-contact list");

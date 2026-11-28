@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Download, ExternalLink, Plus, Search } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { HRSA_DIRECTORY_URL, OPEN_STAGES, STAGES, SOUTHEAST_STATES, icpScore, isOverdue, toCsv, todayIso } from "@/lib/sales/salesModel";
-import { downloadCsv, fieldClass, stageLabel, useContacts, useProspects, useSalesWrite, usd, type Prospect } from "./data";
+import { useSalesClient, downloadCsv, fieldClass, stageLabel, useContacts, useProspects, useSalesWrite, usd, type Prospect } from "./data";
 import { ProspectSheet } from "./ProspectSheet";
 
 export function Pipeline({ kind }: { kind: "prospect" | "partner" }) {
@@ -76,7 +75,7 @@ export function Pipeline({ kind }: { kind: "prospect" | "partner" }) {
                 const s = scoreFor(p);
                 return (
                   <tr key={p.id} className="border-t hover:bg-muted/30">
-                    <td className="p-2"><button className="text-left font-medium text-primary underline-offset-2 hover:underline" onClick={() => setOpenId(p.id)}>{p.name}</button>
+                    <td className="p-2"><Button variant="link" className="h-auto whitespace-normal p-0 text-left font-medium" onClick={() => setOpenId(p.id)}>{p.name}</Button>
                       <div className="text-xs text-muted-foreground">{[p.city, p.state].filter(Boolean).join(", ") || "Location unknown"}{p.site_count != null ? ` · ${p.site_count} sites` : ""}{p.opted_out_at ? " · Opted out" : ""}</div></td>
                     <td className="p-2"><Badge variant="secondary">{stageLabel(p.stage)}</Badge></td>
                     <td className="p-2">{kind === "partner" ? (p.partner_type ?? "").toUpperCase() : <span title={s.unknowns.length ? `Unknown: ${s.unknowns.join(", ")}` : "All facts known"}>{s.score}/100{s.unknowns.length ? <span className="text-xs text-muted-foreground"> ({s.unknowns.length} unknown)</span> : null}</span>}</td>
@@ -97,6 +96,7 @@ export function Pipeline({ kind }: { kind: "prospect" | "partner" }) {
 }
 
 function AddProspectDialog({ kind, open, onOpenChange }: { kind: "prospect" | "partner"; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const supabase = useSalesClient();
   const [f, setF] = useState({ name: "", state: "", city: "", site_count: "", partner_type: "pca", source_url: "", source_date: "", research_notes: "" });
   const save = useSalesWrite(async () => {
     const { data: u } = await supabase.auth.getUser();

@@ -148,33 +148,52 @@ export interface SubRow {
   updated_at: string | null;
   org_is_test: boolean | null;
   org_name?: string | null;
+  org_archived?: boolean;
+  cancel_at_period_end?: boolean;
+  billing_interval?: "month" | "year" | null;
+  interval_count?: number;
+  recurring_amount_cents?: number | null;
+  currency?: string | null;
+  discount_percent?: number;
+  discount_amount_cents?: number;
 }
 export interface RevenueResult {
-  mrr: number; arr: number; paidCustomers: number; paidTrialing: number;
-  customers: { organizationId: string; name: string | null; plan: string; monthly: number; annual: boolean; renewsAt: string | null }[];
+  mrr: number | null; arr: number | null; paidCustomers: number; paidTrialing: number;
+  customers: { organizationId: string; name: string | null; plan: string; monthly: number | null; annual: boolean | null; renewsAt: string | null }[];
+  unknown: number;
   excluded: number;
 }
 export function computeRevenue(rows: SubRow[], s: SalesSettings): RevenueResult {
-  const eligible = rows.filter((r) => r.environment === "live" && !!r.stripe_subscription_id && r.org_is_test !== true
-    && !!r.plan && r.plan !== "free");
   const latest = new Map<string, SubRow>();
-  for (const r of eligible) {
+  for (const r of rows) {
     const cur = latest.get(r.organization_id);
     if (!cur || (r.updated_at ?? "") > (cur.updated_at ?? "")) latest.set(r.organization_id, r);
   }
+  const eligible = [...latest.values()].filter((r) => r.environment === "live" && !!r.stripe_subscription_id && r.org_is_test === false
+    && !r.org_archived && !!r.plan && r.plan !== "free");
   const customers: RevenueResult["customers"] = [];
   let paidTrialing = 0;
-  for (const r of latest.values()) {
+  const seenSubscriptions = new Set<string>();
+  for (const r of eligible) {
+    if (!r.stripe_subscription_id || seenSubscriptions.has(r.stripe_subscription_id)) continue;
+    seenSubscriptions.add(r.stripe_subscription_id);
     if (r.status === "trialing") { paidTrialing++; continue; }
     if (r.status !== "active" && r.status !== "past_due") continue;
-    const plan = r.plan as keyof SalesSettings["prices"];
-    const annual = !!r.stripe_price_id && s.annualPriceIds.includes(r.stripe_price_id);
-    const monthly = annual ? (s.annualTotals[plan] ?? 0) / 12 : s.prices[plan] ?? 0;
-    customers.push({ organizationId: r.organization_id, name: r.org_name ?? null, plan: r.plan!, monthly, annual, renewsAt: r.current_period_end });
+    if (!r.plan) continue;
+    const key = r.stripe_price_id ?? "";
+    const interval = r.billing_interval ?? (s.annualPriceIds.includes(key) || /^(solo|multi|network)_annual$/.test(key) ? "year" : /^(solo|multi|network)_monthly$/.test(key) ? "month" : null);
+    const amount = r.recurring_amount_cents;
+    const count = r.interval_count ?? 1;
+    const pct = r.discount_percent ?? 0;
+    const discount = r.discount_amount_cents ?? 0;
+    const valid = interval !== null && r.currency?.toLowerCase() === "usd" && amount != null && Number.isFinite(amount) && amount >= 0
+      && Number.isInteger(count) && count > 0 && Number.isFinite(pct) && pct >= 0 && pct <= 100 && Number.isFinite(discount) && discount >= 0;
+    const monthly = valid ? Math.max(0, amount * (1 - pct / 100) - discount) / 100 / count / (interval === "year" ? 12 : 1) : null;
+    customers.push({ organizationId: r.organization_id, name: r.org_name ?? null, plan: r.plan, monthly, annual: interval === null ? null : interval === "year", renewsAt: r.cancel_at_period_end ? null : r.current_period_end });
   }
-  const rawMrr = customers.reduce((a, c) => a + c.monthly, 0);
-  const mrr = Math.round(rawMrr * 100) / 100;
-  return { mrr, arr: Math.round(rawMrr * 12 * 100) / 100, paidCustomers: customers.length, paidTrialing, customers, excluded: rows.length - eligible.length };
+  const unknown = customers.filter((c) => c.monthly === null).length;
+  const rawMrr = customers.reduce((a, c) => a + (c.monthly ?? 0), 0);
+  return { mrr: unknown ? null : Math.round(rawMrr * 100) / 100, arr: unknown ? null : Math.round(rawMrr * 12 * 100) / 100, paidCustomers: customers.length, paidTrialing, customers, unknown, excluded: rows.length - customers.length - paidTrialing };
 }
 
 export function pipelineValue(prospects: { stage: string; estimated_value_cents: number | null; kind: string }[]) {
@@ -184,9 +203,9 @@ export function pipelineValue(prospects: { stage: string; estimated_value_cents:
 }
 
 // Outreach review: mirrors the database guard so the UI can warn before saving.
-export interface DraftLike { status: string; subject: string | null; body: string; channel: string; contact_id: string | null }
+export interface DraftLike { status: string; subject: string | null; body: string; channel: string; contact_id: string | null; prospect_id?: string }
 export function statusAfterEdit(before: DraftLike, after: Partial<DraftLike>): string {
-  const changed = (["subject", "body", "channel", "contact_id"] as const).some((k) => k in after && after[k] !== before[k]);
+  const changed = (["subject", "body", "channel", "contact_id", "prospect_id"] as const).some((k) => k in after && after[k] !== before[k]);
   if (!changed) return before.status;
   if (before.status === "sent") throw new Error("A message already recorded as sent cannot be edited");
   return "draft";
@@ -219,18 +238,19 @@ export function toCsv(rows: Record<string, unknown>[], columns?: string[]): stri
   const cols = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))];
   const cell = (v: unknown) => {
     let s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    if (/^[\s\u0000-\u001f]*[=+\-@]/.test(s) || /^[\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+  return [cols.map(cell).join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
 }
 
 /** Parses pasted CSV (header row required) for manual research import. */
 export function parseCsv(text: string): Record<string, string>[] {
+  if (text.length > 1000000) throw new Error("CSV is too large (maximum 1 MB)");
   const rows: string[][] = [];
   let row: string[] = [], cur = "", q = false;
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i]!;
+    const ch = text[i] ?? "";
     if (q) {
       if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
       else if (ch === '"') q = false;
@@ -245,12 +265,39 @@ export function parseCsv(text: string): Record<string, string>[] {
     } else cur += ch;
   }
   row.push(cur);
+  if (q) throw new Error("CSV has an unclosed quoted field");
   if (row.some((c) => c.trim())) rows.push(row);
   const [head, ...body] = rows;
   if (!head) return [];
   const keys = head.map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
+  if (new Set(keys).size !== keys.length || keys.some((k) => !k || ["__proto__", "constructor", "prototype"].includes(k))) throw new Error("CSV headers must be unique, nonempty column names");
+  if (body.length > 500) throw new Error("Import at most 500 prospects at a time");
+  if (body.some((r) => r.length !== keys.length)) throw new Error("CSV rows must match the header columns");
   return body.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? "").trim()])));
 }
 
 export function isOverdue(due: string | null, today: string) { return !!due && due < today; }
-export function todayIso(now = new Date()) { return now.toISOString().slice(0, 10); }
+export function todayIso(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+export function renewalInWindow(due: string | null, now: Date, days = 30) {
+  if (!due) return false;
+  const timestamp = Date.parse(due);
+  return Number.isFinite(timestamp) && timestamp >= now.getTime() && timestamp <= now.getTime() + days * 86400000;
+}
+
+export function dailyPriorities<T extends { id: string; stage: string; opted_out_at: string | null; next_action: string | null; next_action_due: string | null; updated_at: string }>(prospects: T[], now: Date, suppressed = new Set<string>()) {
+  const open = prospects.filter((p) => OPEN_STAGES.includes(p.stage as Stage) && !p.opted_out_at && !suppressed.has(p.id));
+  return {
+    overdue: open.filter((p) => isOverdue(p.next_action_due, todayIso(now))).sort((a, b) => (a.next_action_due ?? "").localeCompare(b.next_action_due ?? "")),
+    due: open.filter((p) => p.next_action_due === todayIso(now)),
+    missing: open.filter((p) => !p.next_action?.trim() || !p.next_action_due),
+    stale: open.filter((p) => Date.parse(p.updated_at) < now.getTime() - 14 * 86400000).sort((a, b) => a.updated_at.localeCompare(b.updated_at)),
+  };
+}
+
+export function safeWebUrl(value: string | null | undefined) {
+  if (!value) return null;
+  try { const u = new URL(value); return (u.protocol === "https:" || u.protocol === "http:") && !u.username && !u.password ? u.href : null; } catch { return null; }
+}

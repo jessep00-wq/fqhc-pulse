@@ -41,3 +41,11 @@ Verification scope: recent public homepage, walkthrough, and template only. Exis
 - [x] 2. New barrier list: Start here, filters, why, also seen on, suggestions, linked cycles.
 - [ ] Map the 2 existing barriers to the new fields: waiting on Jessica's OK of the mapping.
 - [ ] 3-6. New record form, status modals, decision emails, owner auto-suggest in the form: waiting on Jessica's review of 1-2.
+
+## Sales operational audit and repair (authorized, no live writes)
+- [ ] Audit live schema/RLS/config read-only and reproduce full test failures.
+- [ ] Repair Sales validation, suppression, revenue, pagination, daily priorities and error states.
+- [ ] Test database changes only in disposable fixtures; document live changes requiring approval.
+- [ ] Run full tests and configured lint; check automatic build signals.
+- [ ] Exercise isolated Sales UI and public/protected preview routes, desktop/mobile.
+- [ ] Record evidence, remaining blockers and scoped commit; never publish or send.

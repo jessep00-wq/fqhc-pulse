@@ -3,7 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { getSalesAccounts, getSalesInbound } from "@/lib/sales/sales.functions";
+import { useMemo } from "react";
+import { createSalesClient } from "@/lib/sales/salesClient";
+import { getSalesAccounts, getSalesInbound, mutateSales } from "@/lib/sales/sales.functions";
 import { mergeSettings, type SalesSettings } from "@/lib/sales/salesModel";
 
 type T = Database["public"]["Tables"];
@@ -19,9 +21,14 @@ export const KEY = ["sales"] as const;
 
 function rows<R>(table: keyof T, order = "created_at") {
   return async () => {
-    const { data, error } = await (supabase.from(table) as any).select("*").order(order, { ascending: false }).limit(5000);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as R[];
+    const all: R[] = [];
+    for (let from = 0; ; from += 500) {
+      const { data, error } = await (supabase.from(table) as any).select("*").order(order, { ascending: false }).order("id").range(from, from + 499);
+      if (error) throw new Error(error.message);
+      all.push(...(data ?? []) as R[]);
+      if ((data?.length ?? 0) < 500) return all;
+      if (all.length >= 50000) throw new Error("Too many Sales records to load safely. Narrow the query before continuing.");
+    }
   };
 }
 
@@ -77,3 +84,8 @@ export function downloadCsv(name: string, csv: string) {
 export const fieldClass = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 export const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 export const stageLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function useSalesClient() {
+  const call = useServerFn(mutateSales);
+  return useMemo(() => createSalesClient(supabase, call), [call]);
+}
