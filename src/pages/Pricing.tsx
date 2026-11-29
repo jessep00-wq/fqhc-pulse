@@ -305,7 +305,7 @@ export default function Pricing() {
             ))}
           </div>
           <p className="text-xs text-muted-foreground mt-8">
-            Founding terms apply to a single health center. HCCN and PCA programs licensing for member centers are priced separately; contact us.
+            Founding terms apply to a single health center. HCCN and PCA programs licensing for member centers are priced separately; see PCA and HCCN pricing below.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
             <Button asChild>
@@ -314,6 +314,36 @@ export default function Pricing() {
             <a href={`mailto:${BRAND.founder.email}`} className="text-sm text-primary underline-offset-4 hover:underline">
               or email {BRAND.founder.email}
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* PCA and HCCN pricing */}
+      <section className="pb-20 px-6" aria-labelledby="network-pricing-heading">
+        <div className="max-w-5xl mx-auto rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-10">
+          <h2 id="network-pricing-heading" className="text-2xl md:text-3xl font-bold text-foreground mb-4">
+            PCA and HCCN pricing
+          </h2>
+          <p className="text-muted-foreground max-w-3xl mb-8">
+            Primary care associations and health center controlled networks license MeasureWise for their member centers. Priced per member center, billed to the network.
+          </p>
+          <ul className="space-y-3 max-w-3xl">
+            {[
+              "5 to 14 member centers: $1,200 per center a year",
+              "15 or more member centers: $950 per center a year",
+              "Minimum of 5 member centers",
+              "Founding networks: the first two networks, up to 10 member centers each, pay the network price above and get founding terms: price locked for two renewals and every center onboarded with you.",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-2 text-sm text-foreground">
+                <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <Button asChild>
+              <Link to="/contact">Talk with us about network pricing</Link>
+            </Button>
           </div>
         </div>
       </section>

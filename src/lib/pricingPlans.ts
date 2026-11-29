@@ -69,13 +69,13 @@ export const PLANS: Plan[] = [
   {
     id: "network",
     name: "Health Center Network",
-    description: "For networks with 6+ sites or PCA/HCCN programs.",
+    description: "For one health center with 6 or more sites.",
     monthlyPrice: 699,
     annualMonthlyPrice: 582,
     annualTotal: 6990,
     features: [
-      { text: "Unlimited clinic sites" },
-      { text: "Unlimited users across the network" },
+      { text: "Unlimited clinic sites within one health center" },
+      { text: "Unlimited users across your sites" },
       { text: "Unlimited PDSA cycles" },
       { text: "Network-wide analytics & benchmarking" },
       { text: "Cross-site measure comparison" },
