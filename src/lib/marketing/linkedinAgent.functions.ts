@@ -1,6 +1,9 @@
 // LinkedIn Content Agent: drafts posts and outreach notes for founder review. Founder admins only.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertFounder } from "@/lib/sales/salesOperations.server";
+import { z } from "zod";
+import { postContentSchema } from "./linkedinPostModel";
 
 export const TOPICS = [
   "HRSA audit readiness",
@@ -8,11 +11,6 @@ export const TOPICS = [
   "PDSA cycles in community health",
   "Clinical nurse perspective on quality",
 ] as const;
-
-async function assertFounder(supabase: any, userId: string) {
-  const { data } = await supabase.rpc("is_founder_admin", { _user_id: userId });
-  if (!data) throw new Error("Forbidden");
-}
 
 export const generateLinkedInPosts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -27,7 +25,8 @@ export const generateLinkedInPosts = createServerFn({ method: "POST" })
     const { draftPosts } = await import("./linkedinAgent.server");
     const res = await draftPosts({ ...data, createdBy: userId });
     if (!res.ok) return { ok: false as const, error: res.error };
-    const { error } = await supabase.from("marketing_posts").insert(res.rows);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("marketing_posts").insert(res.rows);
     if (error) return { ok: false as const, error: "Could not save the drafts." };
     return { ok: true as const, created: res.rows.length };
   });
@@ -49,29 +48,46 @@ export const generateOutreachNotes = createServerFn({ method: "POST" })
 // Publishes one approved ("ready") post to the founder's own LinkedIn profile. Never runs automatically.
 export const publishLinkedInPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id?: string }) => {
-    const id = String(input?.id || "");
-    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Invalid post");
-    return { id };
-  })
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), revision: z.number().int().positive(), confirm: z.literal(true) }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertFounder(supabase, userId);
-    const { data: post, error } = await supabase
-      .from("marketing_posts").select("id,hook,body,link_url,hashtags,status").eq("id", data.id).maybeSingle();
-    if (error || !post) return { ok: false as const, error: "Post not found." };
-    if (post.status !== "ready") return { ok: false as const, error: "Approve the post before publishing." };
-    // Claim the post first so a double click cannot publish twice.
-    const { data: claimed } = await supabase.from("marketing_posts")
-      .update({ status: "posted", posted_at: new Date().toISOString() })
-      .eq("id", post.id).eq("status", "ready").select("id");
-    if (!claimed?.length) return { ok: false as const, error: "This post was already published." };
-    const { publishToLinkedIn } = await import("./linkedinPublish.server");
-    const text = [post.hook, "", post.body, "", post.link_url ?? "", "", (post.hashtags ?? []).join(" ")].join("\n").trim();
-    const res = await publishToLinkedIn(text);
-    if (!res.ok) {
-      await supabase.from("marketing_posts").update({ status: "ready", posted_at: null }).eq("id", post.id);
-      return { ok: false as const, error: res.error };
-    }
+    const { marketingSchemaReady } = await import("./marketingOperations.server");
+    if (!await marketingSchemaReady(supabase)) return { ok: false as const, error: "Durable LinkedIn safeguards are not applied. Publishing is blocked; use Copy for manual review." };
+    const { publishApprovedPost } = await import("./linkedinPublish.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    return publishApprovedPost(supabase, supabaseAdmin, data);
+  });
+
+export const getMarketingPosts = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await assertFounder(context.supabase, context.userId);
+  const { readMarketing } = await import("./marketingOperations.server");
+  return readMarketing(context.supabase);
+});
+export const reviewMarketingPost = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), revision: z.number().int().positive(), action: z.enum(["edit", "approve", "archive", "restore"]), content: postContentSchema.optional() }).strict().parse(input))
+  .handler(async ({ context, data }) => {
+    await assertFounder(context.supabase, context.userId);
+    const { reviewMarketing } = await import("./marketingOperations.server");
+    return reviewMarketing(context.supabase, { id: data.id, revision: data.revision, action: data.action, ...(data.content ? { content: data.content } : {}) });
+  });
+export const recordManualLinkedInPost = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), revision: z.number().int().positive(), confirm: z.literal(true), url: z.string().url().nullable() }).strict().parse(input))
+  .handler(async ({ context, data }) => {
+    await assertFounder(context.supabase, context.userId);
+    const { marketingSchemaReady } = await import("./marketingOperations.server");
+    if (!await marketingSchemaReady(context.supabase)) throw new Error("Manual recording awaits durable safeguards.");
+    const { error } = await context.supabase.rpc("marketing_record_manual" as never, { p_id: data.id, p_revision: data.revision, p_confirm: data.confirm, p_url: data.url } as never);
+    if (error) throw new Error(`Manual record refused: ${error.message}`);
+    return { ok: true as const };
+  });
+export const reconcileLinkedInPost = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), revision: z.number().int().positive(), confirm: z.literal(true), outcome: z.enum(["manual_post_exists", "confirmed_absent"]), url: z.string().url().nullable() }).strict().parse(input))
+  .handler(async ({ context, data }) => {
+    await assertFounder(context.supabase, context.userId);
+    const { marketingSchemaReady } = await import("./marketingOperations.server");
+    if (!await marketingSchemaReady(context.supabase)) throw new Error("Reconciliation awaits durable safeguards.");
+    const { error } = await context.supabase.rpc("marketing_reconcile_publication" as never, { p_id: data.id, p_revision: data.revision, p_confirm: data.confirm, p_outcome: data.outcome, p_url: data.url } as never);
+    if (error) throw new Error(`Reconciliation refused: ${error.message}`);
     return { ok: true as const };
   });
