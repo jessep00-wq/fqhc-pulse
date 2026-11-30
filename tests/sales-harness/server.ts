@@ -9,6 +9,8 @@ import {
 import { loadAccounts, loadInbound } from "../../src/lib/sales/sales.server";
 import { z } from "zod";
 import { loadWorkforce } from "../../src/lib/workforce/workforce.server";
+import { readFileSync } from "node:fs";
+import { GOVERNANCE_IDS } from "../../src/lib/governance/governanceModel";
 
 const db = await salesDb();
 const client = sqlClient(db);
@@ -52,6 +54,11 @@ const server = Bun.serve({
       } else if (path === "/workforce") {
         if (failRead) throw new Error("Isolated read failure");
         result = await loadWorkforce(client, client);
+      } else if (path === "/governance-register") {
+        result = GOVERNANCE_IDS.map((id) => ({ id, title: id, status: "Draft, review required", owner: "Jessica Smith; counsel review required", source: `docs/business-governance/${id}.md`, reviewedAt: "2026-11-30", evidence: "Isolated test uses the actual checked-in draft; adoption unverified" }));
+      } else if (path === "/governance-document") {
+        const id = z.enum(GOVERNANCE_IDS).parse(body["id"]);
+        result = { id, title: id, text: readFileSync(`docs/business-governance/${id}.md`, "utf8"), reviewedAt: "2026-11-30" };
       } else if (path === "/workforce-access") result = { allowed: true };
       else if (path === "/inbound") result = await loadInbound(client);
       else if (path === "/accounts") result = await loadAccounts(client);

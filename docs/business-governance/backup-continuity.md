@@ -1,0 +1,13 @@
+# DRAFT: Backup and business continuity plan
+
+Founder/security review required. Prepared 2026-11-30. Snapshot inventory, recovery exercise, RPO/RTO, Storage preservation and continuity staffing are not verified. This is not a contractual guarantee.
+
+Lovable Cloud documents one automatic database backup daily, retention up to roughly 14 days and database schema/data scope. Daily snapshots and full database exports do not contain Storage files. Arbitrary point-in-time recovery is unavailable. These are platform documentation facts, not observed timestamps or a recovery test. Public source wording about seven-day point-in-time recovery needs separate counsel/founder review; public pages are not changed here.
+
+Before a consequential schema change, founder records the latest UTC snapshot from More → Database → Manage → Backups and downloads a current full export through Database → Manage → Settings → Export project data. The export includes account/password hashes but excludes secrets, provider settings, function code and Storage files. Protect it as sensitive private material. Storage files are separately downloaded through More → Storage. Never email exports, paste credentials into chats or place them in a public repository.
+
+For an isolated recovery exercise, restore the export into a separately owned destination, reconfigure sign-in providers/API keys securely, and verify sign-in, tenant isolation, schema compatibility, key read flows and file references. Record exercise date, selected snapshot/export, destination ownership, verified results and failures without secrets/PII. Remix alone is not a data clone or a recovery test. No test restore is performed by this draft.
+
+A production snapshot restore is permanent, in-place, unavailable for a few minutes and discards later data while reverting schema. It may mismatch app code. Obtain explicit founder authorization with these consequences and preserve current export first. Test the restored app/schema and use a new reviewed migration if correction is required. Do not present restore as reversible or use it as routine per-table rollback.
+
+Business continuity also requires private copies/access records for source, domains, vendor accounts, contracts, billing and operating instructions. Sole-founder availability is a risk; authorized continuity delegate, access recovery and client communication plan are unassigned. Set recovery objectives only after a measured exercise and business decision. Adoption, latest snapshot, exported state, Storage copy, recovery owner and test evidence remain unknown.

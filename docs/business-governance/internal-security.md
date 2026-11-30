@@ -1,0 +1,13 @@
+# DRAFT: Internal information security policy
+
+Founder approval and security review required. Prepared 2026-11-30. Operational requirements below are proposed controls, not claims that all are implemented or certified.
+
+Scope covers business records, source code, Cloud accounts, connectors, credentials and permitted customer data. Sole accountable founder: Jessica Smith, based on founder confirmation as of November 29 Central. No employee, counsel or security retainer is presumed. Assign approved deputies only after verifying access/authority.
+
+Require least privilege, separate founder roles from tenant permissions, server authorization on each privileged operation and organization-scoped reads alongside RLS. Do not store admin roles in client storage or user-editable profile fields. Protect provider accounts with strong authentication and review sessions/access after personnel or device changes. Store secrets only in platform secret controls; never in source, exports, screenshots or AI prompts. Keep production and disposable tests separate even when preview shares production data.
+
+Classify customer work as confidential permitted business data; corporate/contract records as private; approved public content as public; accidental PHI as a prohibited-data incident. Minimize logs and audits, redact credentials and messages, and restrict retention to a reviewed purpose. Verify vendors, permissions, regions and contract obligations. No certification, BAA or clinical-compliance assertion is authorized.
+
+Changes need scoped review, tests, recovery evidence where shared schema changes occur and separate deployment approval. Regression/security tests are dated evidence, not current live-health attestations. Database advisor suggestions are reviewed individually, never blanket applied. Publishing requires explicit founder approval of the exact content revision and reconciliation after unknown outcomes; sales sends remain manual and outside these routines.
+
+Proposed cadence: founder reviews privileged access, pending incidents, dependencies, vendor changes and backup evidence at a documented interval chosen during adoption. Record actual completion and gaps, not recurring success placeholders. Incident handling uses the dedicated runbook. Continuity uses verified snapshots/exports and separate Storage preservation. Adoption record, training, device inventory, access review date and exercise results remain unverified.

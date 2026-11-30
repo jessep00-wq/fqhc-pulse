@@ -139,6 +139,9 @@ export function WorkforceHQ() {
             Deterministic summaries. No model integration or model charges. Due
             dates use UTC.
           </p>
+          <Button asChild variant="outline" size="sm" className="mt-3">
+            <Link to="/admin/governance">Private governance register <ArrowRight className="ml-2 h-4 w-4" /></Link>
+          </Button>
         </div>
         <Button
           onClick={() => void query.refetch()}

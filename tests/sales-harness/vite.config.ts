@@ -11,6 +11,7 @@ export default defineConfig({
   resolve: {
     dedupe: ["react", "react-dom"],
     alias: [
+      { find: "@/lib/governance/governance.functions", replacement: resolve(harness, "governanceFunctions.ts") },
       {
         find: "@/lib/workforce/workforce.functions",
         replacement: resolve(harness, "workforceFunctions.ts"),

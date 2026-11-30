@@ -2,7 +2,7 @@
 
 ## Commercialization items 2 through 7 (no publication)
 - [ ] 2. Review and test scoped Sales SQL; shared application waits for backup/export evidence and compatible preflight.
-- [ ] 3. Substantive private governance drafts and founder-only register.
+- [x] 3. Substantive private governance drafts and founder-only register (adoption requires counsel/founder review).
 - [ ] 4. Revision-bound LinkedIn review and safe durable publishing; no live posts.
 - [ ] 5. Source-backed Sales research intake, review and no-send drafts.
 - [ ] 6. Persistent Chief of Staff assignments/runs; schedules disabled until safe.

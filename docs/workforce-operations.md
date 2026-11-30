@@ -2,6 +2,10 @@
 
 Reviewed November 30, 2026. Private founder operations document, not a public policy, legal opinion, certification or claim of live health.
 
+## Commercialization update, 2026-11-30
+
+Founder reports production verification complete and authorizes scoped Sales repair subject to backup/recovery/platform safeguards. Historical Phase 1 results below are retained as dated evidence. Current repair remains unapplied pending actual backup/export/recovery evidence, not a new approval request. HQ now links to the founder-only private governance register at `/admin/governance`; substantive counsel-review drafts are under `docs/business-governance/`. Current manual baseline is zero paid customers, $0 revenue, sole founder as of November 29 America/Chicago. Exact current phase status: `docs/measurewise-commercialization.md`. No new release was published.
+
 ## Actual behavior and boundaries
 
 - New route: `/admin/workforce`, inside the existing Admin shell, with founder-only navigation, a server-verified founder gate and noindex/nofollow metadata. SSR is disabled for this session-dependent route. Each evidence RPC independently checks authenticated founder status before privileged reads. Tenant, support and signed-out callers cannot read the snapshot.

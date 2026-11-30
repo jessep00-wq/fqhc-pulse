@@ -33,7 +33,7 @@ export type WorkforceFacts = {
   marketing: Evidence<MarketingFacts>;
 };
 export const MANUAL_BASELINE = {
-  date: "2026-11-30",
+  date: "2026-11-29 America/Chicago",
   paying: 0,
   revenue: 0,
   source: "Founder confirmation, not billing verification",
@@ -59,12 +59,12 @@ export function workforcePriorities(f: WorkforceFacts): Priority[] {
       });
   }
   priorities.push({
-    title: "Sales database safeguards await approval",
+    title: "Sales database safeguards await backup evidence",
     action:
-      "Review the pending SQL. Lead promotion and sending stay outside Phase 1.",
+      "Scoped repair is authorized but not applied. Confirm backup/export and recovery evidence before migration. No sending is authorized.",
     destination: "sales",
     source:
-      "docs/sales-repair.pending.sql, reviewed 2026-11-30; live application not checked",
+      "docs/sales-repair-recovery.md, reviewed 2026-11-30; no shared migration applied",
   });
   priorities.push({
     title: "Terms section 5 conflicts with the no-PHI boundary",

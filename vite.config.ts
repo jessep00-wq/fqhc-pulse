@@ -6,6 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
+import { isPrivateGovernancePath } from "./src/lib/governance/privateDocumentPath";
 
 export default defineConfig({
   tanstackStart: {
@@ -14,6 +15,21 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [mcpPlugin()],
+    plugins: [
+      {
+        name: "private-governance-source-boundary",
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (isPrivateGovernancePath(req.url ?? "")) {
+              res.statusCode = 404;
+              res.end("Not found");
+              return;
+            }
+            next();
+          });
+        },
+      },
+      mcpPlugin(),
+    ],
   },
 });

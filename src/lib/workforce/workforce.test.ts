@@ -106,13 +106,13 @@ describe("Workforce isolated read-only evidence", () => {
       data: { paying: 1, mrr: null, arr: null },
     });
     expect(MANUAL_BASELINE).toMatchObject({
-      date: "2026-11-30",
+      date: "2026-11-29 America/Chicago",
       paying: 0,
       revenue: 0,
     });
     expect(
       workforcePriorities(result).some((p) =>
-        p.title.includes("await approval"),
+        p.title.includes("await backup evidence"),
       ),
     ).toBe(true);
   });
