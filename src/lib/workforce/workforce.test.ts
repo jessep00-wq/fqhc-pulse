@@ -112,7 +112,7 @@ describe("Workforce isolated read-only evidence", () => {
     });
     expect(
       workforcePriorities(result).some((p) =>
-        p.title.includes("await backup evidence"),
+        p.title.includes("await recovery decision"),
       ),
     ).toBe(true);
   });

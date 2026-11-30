@@ -59,9 +59,9 @@ export function workforcePriorities(f: WorkforceFacts): Priority[] {
       });
   }
   priorities.push({
-    title: "Sales database safeguards await backup evidence",
+    title: "Sales database safeguards await recovery decision",
     action:
-      "Scoped repair is authorized but not applied. Confirm backup/export and recovery evidence before migration. No sending is authorized.",
+      "Backup timestamp and downloaded export are founder-confirmed. Scoped repair is not applied; resolve recovery test/risk acceptance and final preflight. No sending is authorized.",
     destination: "sales",
     source:
       "docs/sales-repair-recovery.md, reviewed 2026-11-30; no shared migration applied",

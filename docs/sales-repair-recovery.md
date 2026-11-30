@@ -1,6 +1,6 @@
 # Scoped Sales repair preflight and recovery
 
-Review date: 2026-11-30 UTC. **Not applied.** This is an operating plan, not verified recovery evidence.
+Review date: 2026-11-30 UTC. **Not applied.** This is an operating plan, not verified recovery evidence. Founder reported newest backup **2026-11-29 05:34:43 UTC** and current full export downloaded at 2026-11-30 01:59 UTC. Restoration testing or explicit acceptance of untested recovery risk remains outstanding; the open recovery question is the current gate.
 
 ## Read-only live observations
 
@@ -25,4 +25,4 @@ Audit events retain only identifiers and workflow/date metadata, not names, emai
 
 ## Failure / rollback
 
-Application tool owns transaction rollback on failure. Existing source data is not rewritten by the migration; all test promotion changes roll back in fixtures. Do not use a live rollback transaction as a customer mutation test. If application commits but behavior is wrong, first suspend use of Sales promotion/outreach, retain logs, and author a scoped forward corrective migration. Restore old trigger/function definitions only through a reviewed compensating migration; retaining new audit data is preferable to dropping it. A backup restore is a last-resort founder decision with data loss disclosure, not an automatic rollback plan. Current preflight lacks snapshot/export and recovery evidence; migration must remain unapplied.
+Application tool owns transaction rollback on failure. Existing source data is not rewritten by the migration; all test promotion changes roll back in fixtures. Do not use a live rollback transaction as a customer mutation test. If application commits but behavior is wrong, first suspend use of Sales promotion/outreach, retain logs, and author a scoped forward corrective migration. Restore old trigger/function definitions only through a reviewed compensating migration; retaining new audit data is preferable to dropping it. A backup restore is a last-resort founder decision with data loss disclosure, not an automatic rollback plan. Snapshot/export confirmation is now supplied, but recovery test/risk acceptance and fresh final drift check are outstanding; migration remains unapplied.

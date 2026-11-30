@@ -4,7 +4,7 @@ Reviewed November 30, 2026. Private founder operations document, not a public po
 
 ## Commercialization update, 2026-11-30
 
-Founder reports production verification complete and authorizes scoped Sales repair subject to backup/recovery/platform safeguards. Historical Phase 1 results below are retained as dated evidence. Current repair remains unapplied pending actual backup/export/recovery evidence, not a new approval request. HQ now links to the founder-only private governance register at `/admin/governance`; substantive counsel-review drafts are under `docs/business-governance/`. Current manual baseline is zero paid customers, $0 revenue, sole founder as of November 29 America/Chicago. Exact current phase status: `docs/measurewise-commercialization.md`. No new release was published.
+Founder reports production verification complete and authorizes scoped Sales repair subject to backup/recovery/platform safeguards. Historical Phase 1 results below are retained as dated evidence. Founder supplied 2026-11-29 05:34:43 UTC snapshot and downloaded current export; repair remains unapplied pending recovery-test/risk decision and fresh application-time preflight. HQ now links to the founder-only private governance register at `/admin/governance`; substantive counsel-review drafts are under `docs/business-governance/`. Current manual baseline is zero paid customers, $0 revenue, sole founder as of November 29 America/Chicago. Exact current phase status: `docs/measurewise-commercialization.md`. No new release was published.
 
 ## Actual behavior and boundaries
 

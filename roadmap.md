@@ -1,13 +1,13 @@
 # Phase 2 Implementation Roadmap
 
 ## Commercialization items 2 through 7 (no publication)
-- [ ] 2. Review and test scoped Sales SQL; shared application waits for backup/export evidence and compatible preflight.
+- [ ] 2. Scoped Sales review/tests done; founder supplied 2026-11-29 05:34:43 UTC backup and downloaded export. Shared application still needs recovery-risk decision and fresh compatible preflight.
 - [x] 3. Substantive private governance drafts and founder-only register (adoption requires counsel/founder review).
-- [ ] 4. Revision-bound LinkedIn review and safe durable publishing; no live posts.
+- [ ] 4. Revision-bound LinkedIn UI/RPCs and disposable/mocked tests complete; shared safeguards migration blocked by recovery gate, no live posts.
 - [ ] 5. Source-backed Sales research intake, review and no-send drafts.
 - [ ] 6. Persistent Chief of Staff assignments/runs; schedules disabled until safe.
 - [ ] 7. Verified finance reconciliation and business expense ledger.
-- [ ] Targeted/full regression, preview checks and exact phase status in docs/measurewise-commercialization.md.
+- [x] Targeted/full regression for delivered portions: 204 tests, 48 browser checks, scoped lint and preview build OK; exact partial-phase status documented.
 
 ## Workforce HQ Phase 1 (preview only)
 - [x] Read existing audits, legal sources, admin and Sales/Marketing boundaries.

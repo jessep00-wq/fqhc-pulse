@@ -15,6 +15,7 @@ import { Toaster } from "../../src/components/ui/sonner";
 import "../../src/styles.css";
 import { WorkforceHQ } from "../../src/components/admin/WorkforceHQ";
 import { GovernanceRegister } from "../../src/components/admin/GovernanceRegister";
+import { MarketingFixture } from "./MarketingFixture";
 const qc = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 });
@@ -23,6 +24,7 @@ export function App() {
   const [tab, setTab] = useState("today");
   const workforce = window.location.pathname === "/workforce";
   const governance = window.location.pathname === "/governance";
+  const marketing = window.location.pathname === "/marketing";
   const login = (role: string) => {
     localStorage.setItem("fixture_role", role);
     setRole(role);
@@ -37,6 +39,8 @@ export function App() {
               Sign in as isolated founder
             </Button>
           </div>
+        ) : marketing ? (
+          <MarketingFixture />
         ) : governance ? (
           <GovernanceRegister />
         ) : workforce ? (

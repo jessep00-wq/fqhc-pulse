@@ -26,7 +26,7 @@ async def main():
         await expect(page.get_by_text(re.compile(r'MRR: unavailable'))).to_be_visible()
         await expect(page.get_by_text(re.compile(r'Manual baseline, 2026-11-29 America/Chicago'))).to_be_visible()
         checks.append('Missing billing metadata stays unavailable beside dated manual zero baseline')
-        await expect(page.get_by_text('Sales database safeguards await backup evidence', exact=False)).to_be_visible()
+        await expect(page.get_by_text('Sales database safeguards await recovery decision', exact=False)).to_be_visible()
         checks.append('Pending SQL blocker appears without promotion or send controls')
         before = await page.locator('time').first.get_attribute('datetime')
         await page.get_by_role('button', name='Run evidence refresh').click()
