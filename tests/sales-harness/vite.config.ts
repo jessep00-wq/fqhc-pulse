@@ -12,6 +12,10 @@ export default defineConfig({
     dedupe: ["react", "react-dom"],
     alias: [
       {
+        find: "@/lib/workforce/workforce.functions",
+        replacement: resolve(harness, "workforceFunctions.ts"),
+      },
+      {
         find: "@/integrations/supabase/client",
         replacement: resolve(harness, "client.ts"),
       },

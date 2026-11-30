@@ -8,9 +8,13 @@ import {
 } from "../../src/lib/sales/salesOperations.server";
 import { loadAccounts, loadInbound } from "../../src/lib/sales/sales.server";
 import { z } from "zod";
+import { loadWorkforce } from "../../src/lib/workforce/workforce.server";
 
 const db = await salesDb();
 const client = sqlClient(db);
+await db.exec(
+  "CREATE TABLE public.marketing_posts(id uuid primary key default gen_random_uuid(),channel text,status text); GRANT SELECT ON public.marketing_posts TO authenticated;",
+);
 await db.exec(`INSERT INTO contact_submissions(email,name,organization_name) VALUES('fixture@example.org','Fixture Director','Isolated Clinic');
 INSERT INTO readiness_submissions(email,first_name,health_center,state,score,tier) VALUES('FIXTURE@example.org','Fixture','Isolated Clinic','GA',7,'Some gaps');
 INSERT INTO sales_prospects(name,state,site_count,is_fqhc,next_action_due,next_action,source_url,stage,updated_at) VALUES('Stale Clinic','GA',3,true,CURRENT_DATE-2,'Review public source','https://data.hrsa.gov/','researched',now()-interval '20 days');
@@ -45,7 +49,11 @@ const server = Bun.serve({
           throw new Error("Test read table forbidden");
         if (failRead) throw new Error("Isolated read failure");
         result = await execute(db, body as QuerySpec);
-      } else if (path === "/inbound") result = await loadInbound(client);
+      } else if (path === "/workforce") {
+        if (failRead) throw new Error("Isolated read failure");
+        result = await loadWorkforce(client, client);
+      } else if (path === "/workforce-access") result = { allowed: true };
+      else if (path === "/inbound") result = await loadInbound(client);
       else if (path === "/accounts") result = await loadAccounts(client);
       else if (path === "/mutate")
         result = await writeSales(

@@ -37,6 +37,7 @@ import { Route as AdminReadinessRouteImport } from './routes/admin/readiness'
 import { Route as AdminSalesRouteImport } from './routes/admin/sales'
 import { Route as AdminStoreRouteImport } from './routes/admin/store'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as AdminWorkforceRouteImport } from './routes/admin/workforce'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardSplatRouteImport } from './routes/dashboard/$'
 import { Route as DashboardAiAssistantRouteImport } from './routes/dashboard/ai-assistant'
@@ -216,6 +217,11 @@ const AdminStoreRoute = AdminStoreRouteImport.update({
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminWorkforceRoute = AdminWorkforceRouteImport.update({
+  id: '/workforce',
+  path: '/workforce',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -450,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/admin/sales': typeof AdminSalesRoute
   '/admin/store': typeof AdminStoreRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/workforce': typeof AdminWorkforceRoute
   '/dashboard/$': typeof DashboardSplatRoute
   '/dashboard/ai-assistant': typeof DashboardAiAssistantRoute
   '/dashboard/ai-governance': typeof DashboardAiGovernanceRoute
@@ -518,6 +525,7 @@ export interface FileRoutesByTo {
   '/admin/sales': typeof AdminSalesRoute
   '/admin/store': typeof AdminStoreRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/workforce': typeof AdminWorkforceRoute
   '/dashboard/$': typeof DashboardSplatRoute
   '/dashboard/ai-assistant': typeof DashboardAiAssistantRoute
   '/dashboard/ai-governance': typeof DashboardAiGovernanceRoute
@@ -589,6 +597,7 @@ export interface FileRoutesById {
   '/admin/sales': typeof AdminSalesRoute
   '/admin/store': typeof AdminStoreRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/workforce': typeof AdminWorkforceRoute
   '/dashboard/$': typeof DashboardSplatRoute
   '/dashboard/ai-assistant': typeof DashboardAiAssistantRoute
   '/dashboard/ai-governance': typeof DashboardAiGovernanceRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/admin/sales'
     | '/admin/store'
     | '/admin/users'
+    | '/admin/workforce'
     | '/dashboard/$'
     | '/dashboard/ai-assistant'
     | '/dashboard/ai-governance'
@@ -729,6 +739,7 @@ export interface FileRouteTypes {
     | '/admin/sales'
     | '/admin/store'
     | '/admin/users'
+    | '/admin/workforce'
     | '/dashboard/$'
     | '/dashboard/ai-assistant'
     | '/dashboard/ai-governance'
@@ -799,6 +810,7 @@ export interface FileRouteTypes {
     | '/admin/sales'
     | '/admin/store'
     | '/admin/users'
+    | '/admin/workforce'
     | '/dashboard/$'
     | '/dashboard/ai-assistant'
     | '/dashboard/ai-governance'
@@ -1082,6 +1094,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/workforce': {
+      id: '/admin/workforce'
+      path: '/workforce'
+      fullPath: '/admin/workforce'
+      preLoaderRoute: typeof AdminWorkforceRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/dashboard/': {
@@ -1378,6 +1397,7 @@ interface AdminRouteRouteChildren {
   AdminSalesRoute: typeof AdminSalesRoute
   AdminStoreRoute: typeof AdminStoreRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminWorkforceRoute: typeof AdminWorkforceRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminAccountOrgIdRoute: typeof AdminAccountOrgIdRoute
 }
@@ -1393,6 +1413,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSalesRoute: AdminSalesRoute,
   AdminStoreRoute: AdminStoreRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminWorkforceRoute: AdminWorkforceRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminAccountOrgIdRoute: AdminAccountOrgIdRoute,
 }

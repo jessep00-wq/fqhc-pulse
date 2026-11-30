@@ -1,5 +1,11 @@
 # Phase 2 Implementation Roadmap
 
+## Workforce HQ Phase 1 (preview only)
+- [x] Read existing audits, legal sources, admin and Sales/Marketing boundaries.
+- [x] Build founder-verified, aggregate-only evidence refresh and six-role priorities without mutations or model calls.
+- [x] Verify targeted/full tests, isolated UI, signed-out denial and preview build.
+- [x] Document permissions, procurement register and exact activation gaps.
+
 ## Health center deletion safeguard
 - [x] Add founder-only coverage check before any deletion writes.
 - [x] Verify live coverage and grants, missing-table refusal before writes, successful disposable-fixture deletion, and founder authorization (6 tests passed).

@@ -41,6 +41,7 @@ const content = [
 ];
 
 const sales = [
+  { title: "Workforce HQ", url: "/admin/workforce", icon: Users },
   { title: "Sales Command Center", url: "/admin/sales", icon: Target },
 ];
 
