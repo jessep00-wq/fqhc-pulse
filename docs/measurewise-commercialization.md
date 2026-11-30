@@ -23,6 +23,8 @@ There is no tool that reads the daily snapshot inventory. Founder must open **Mo
 
 **Evidence received 2026-11-30 01:59 UTC:** founder reports newest snapshot **2026-11-29 05:34:43 UTC** and confirms **current full export downloaded**. This is founder-provided inventory/export evidence, not a tool-observed recovery test. No export contents, credentials or customer PII requested. Isolated restoration/recovery remains unverified; do not equate a downloaded export to verified recoverability.
 
+**Founder decision 2026-11-30 22:16 UTC:** current export downloaded again; founder chose to **wait for an isolated restore test** before any live Sales or Marketing repair migration. Untested-recovery risk is NOT accepted. Both pending SQL files stay unapplied until the founder reports a successful separate restore.
+
 A snapshot restore permanently loses later data and reverts schema as well as data; it is not a low-risk undo. Export preserves the current database state, not Storage. A separately owned destination is needed for an isolated restore exercise. No live restore or export script is run here. Snapshot/export evidence is founder-confirmed; a recovery exercise or explicit acceptance of untested recovery risk is **outstanding**. Continue independent source/test/document work; do not clear HQ's applied-safeguard blocker.
 
 ## Verification and files
