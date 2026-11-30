@@ -19,4 +19,5 @@
 - Actual Sales revenue requires verified recurring amounts, currency, discounts and intervals; missing billing metadata is unavailable, never replaced by editable planning prices.
 - Sales browser checks run in the separate `tests/sales-harness` workspace with disposable PGlite data and test-only aliases; fixture auth and APIs must never enter the application router or production bundle.
 - Unapproved Sales SQL stays in `docs/sales-repair.pending.sql`, outside the migration journal, so isolated tests cannot apply it to the shared backend.
+- Commercialization SQL remains outside the journal until backup/export/recovery evidence and scoped preflight pass; real concurrency checks run only against the fixed disposable localhost port, never a configurable customer database.
 - Workforce HQ verifies founder authorization on its gate and every RPC, reuses Sales server-only readers and returns aggregate-only DTOs; deterministic refresh has no writes, sends, model calls or schedules, keeping Phase 1 independent of pending database repairs.

@@ -158,6 +158,7 @@ describe("isolated pending database safeguards", () => {
     await db.exec(
       "INSERT INTO sales_suppressions(email) VALUES('fixture@example.org')",
     );
+    expect(first((await db.query<{ status: string }>("SELECT status FROM sales_outreach_drafts WHERE id=$1", [a.d])).rows).status).toBe("draft");
     await expect(
       db.query("UPDATE sales_outreach_drafts SET status='sent' WHERE id=$1", [
         a.d,
@@ -326,8 +327,9 @@ describe("server-side authorization and validation", () => {
     await db.query("UPDATE sales_contacts SET opted_out_at=now() WHERE id=$1", [
       a.c,
     ]);
+    expect(first((await db.query<{ status: string }>("SELECT status FROM sales_outreach_drafts WHERE id=$1", [a.d])).rows).status).toBe("draft");
     await expect(exportOutreach(client, client, [a.d])).rejects.toThrow(
-      /opted out/,
+      /currently approved/,
     );
     const input = mutationSchema.parse({
       table: "sales_outreach_drafts",
