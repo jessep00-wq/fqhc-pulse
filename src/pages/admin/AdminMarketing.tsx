@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, Loader2, Megaphone, RefreshCw } from "lucide-react";
+import { Copy, Loader2, Megaphone, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { generateLinkedInPosts, TOPICS } from "@/lib/marketing/linkedinAgent.functions";
+import { generateLinkedInPosts, publishLinkedInPost, TOPICS } from "@/lib/marketing/linkedinAgent.functions";
 import { OutreachGenerator } from "@/components/admin/OutreachGenerator";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +29,17 @@ export default function AdminMarketing() {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<Status>("draft");
+  const publish = useServerFn(publishLinkedInPost);
+  const [publishing, setPublishing] = useState<string | null>(null);
+  const publishNow = async (p: Post) => {
+    if (!window.confirm("Publish this post to your LinkedIn profile now? It will be public.")) return;
+    setPublishing(p.id);
+    try {
+      const res = await publish({ data: { id: p.id } });
+      if (res.ok) toast.success("Published to LinkedIn"); else toast.error(res.error);
+    } catch { toast.error("Something went wrong. Please try again."); }
+    finally { setPublishing(null); refresh(); }
+  };
 
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ["marketing_posts"],
@@ -75,7 +86,7 @@ export default function AdminMarketing() {
     <div className="space-y-6 max-w-5xl">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2"><Megaphone className="h-6 w-6 text-primary" /> LinkedIn Content Agent</h1>
-        <p className="text-sm text-muted-foreground">Drafts posts in your voice. 3 new drafts arrive every Monday morning automatically. Nothing is posted until you copy it to LinkedIn.</p>
+        <p className="text-sm text-muted-foreground">Drafts posts in your voice. 3 new drafts arrive every Monday morning automatically. Nothing is posted until you approve it and press Publish to LinkedIn.</p>
       </div>
 
       <div className="grid grid-cols-3 gap-4">
@@ -130,6 +141,11 @@ export default function AdminMarketing() {
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => copy(p)}><Copy className="h-4 w-4 mr-1" /> Copy</Button>
                   {p.status === "draft" && <Button size="sm" variant="outline" onClick={() => setStatus(p, "ready")}>Approve</Button>}
+                  {p.status === "ready" && (
+                    <Button size="sm" onClick={() => publishNow(p)} disabled={publishing === p.id}>
+                      {publishing === p.id ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Send className="h-4 w-4 mr-1" />} Publish to LinkedIn
+                    </Button>
+                  )}
                   {p.status !== "posted" && <Button size="sm" variant="outline" onClick={() => setStatus(p, "posted")}>Mark as posted</Button>}
                   {p.status !== "archived" && <Button size="sm" variant="ghost" onClick={() => setStatus(p, "archived")}>Archive</Button>}
                   {p.status === "archived" && <Button size="sm" variant="ghost" onClick={() => setStatus(p, "draft")}>Restore</Button>}
