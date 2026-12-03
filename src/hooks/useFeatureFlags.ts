@@ -6,7 +6,8 @@ export type AiFeatureFlag =
   | "ai_evidence_auditor"
   | "ai_measure_sentinel"
   | "ai_action_copilot"
-  | "ai_executive_summary";
+  | "ai_executive_summary"
+  | "ai_specialists_pilot";
 
 interface FlagRow {
   flag_key: string;

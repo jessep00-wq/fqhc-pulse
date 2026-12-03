@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrg } from "@/contexts/OrgContext";
+import { SpecialistPanel } from "@/components/ai/SpecialistPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -605,6 +606,8 @@ export default function AuditBinder() {
           Generate Audit Binder
         </Button>
       </div>
+
+      <SpecialistPanel specialist="hrsa_readiness" />
 
       {/* Section 1: Oversight */}
       <Card>

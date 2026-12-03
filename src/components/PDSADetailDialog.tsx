@@ -25,6 +25,7 @@ import { EvidencePanel } from "@/components/pdsa/EvidencePanel";
 import { CycleChain } from "@/components/pdsa/CycleChain";
 import { getPdsaProgress, blockersForCompletion, getEditActivity, STAGE_FOR_FIELD, type PdsaWorkStage } from "@/lib/pdsaProgress";
 import { EvidenceAuditPanel } from "@/components/ai/EvidenceAuditPanel";
+import { SpecialistPanel } from "@/components/ai/SpecialistPanel";
 import { BarriersPanel } from "@/components/ai/BarriersPanel";
 import { WorkstreamRibbon } from "@/components/workstream/WorkstreamRibbon";
 import { DownstreamImpactPanel } from "@/components/workstream/DownstreamImpactPanel";
@@ -1117,6 +1118,7 @@ export default function PDSADetailDialog({
 
           {/* EVIDENCE AUDIT TAB */}
           <TabsContent value="ai-audit" className="mt-4">
+            <div className="mb-4"><SpecialistPanel specialist="pdsa_coach" cycleId={cycle.id} /></div>
             <EvidenceAuditPanel
               cycleId={cycle.id}
               cycleTitle={cycle.title}
