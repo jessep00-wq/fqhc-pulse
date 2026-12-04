@@ -114,9 +114,11 @@ export function SpecialistPanel({ specialist, cycleId }: { specialist: Specialis
         )}
         {res?.ok && (
           <div className="space-y-3" aria-live="polite">
-            {res.sources_available === 0 && (
-              <Alert><AlertDescription>No approved source documents are in your library, so nothing below is a cited HRSA requirement. Treat every item as a practice recommendation.</AlertDescription></Alert>
-            )}
+            <Alert><AlertDescription>
+              {res.sources_available === 0
+                ? "No approved source documents are in your library. Every item is an unverified practice recommendation, not a cited HRSA requirement."
+                : "Only source titles and metadata are available. Source text and sections have not been reviewed, so every item is an unverified practice recommendation, not a cited HRSA requirement."}
+            </AlertDescription></Alert>
             {res.specialist === "pdsa_coach" && res.draft && "smart_aim" in res.draft && (() => {
               const d = res.draft as PdsaDraft;
               return (

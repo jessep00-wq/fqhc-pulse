@@ -29,7 +29,7 @@ export const runSpecialist = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { resolveAiContext, adminClient, callModelJson, MODEL_NAME, MODEL_PROVIDER } =
+    const { resolveAiContext, adminClient, reserveAiRun, callModelJson, MODEL_NAME, MODEL_PROVIDER } =
       await import("./ai.server");
     const spec = SPECIALISTS[data.specialist];
     try {
@@ -113,23 +113,16 @@ export const runSpecialist = createServerFn({ method: "POST" })
 
       const admin = await adminClient();
       const startedAt = Date.now();
-      const { data: run } = await admin
-        .from("ai_runs")
-        .insert({
-          organization_id: ai.organizationId,
-          user_id: userId,
-          feature_type: data.specialist,
-          entity_type: entityId ? "pdsa_cycle" : "organization",
-          entity_id: entityId,
-          model_provider: MODEL_PROVIDER,
-          model_name: MODEL_NAME,
-          prompt_version: spec.promptVersion,
-          status: "running",
-        })
-        .select("id")
-        .single();
-      const runId = (run?.id as string | undefined) ?? null;
-      if (!runId) return { ok: false as const, status: 503, error: "Usage could not be recorded, so nothing was generated." };
+      const runId = await reserveAiRun(admin, {
+        organizationId: ai.organizationId,
+        userId,
+        featureType: data.specialist,
+        entityType: entityId ? "pdsa_cycle" : "organization",
+        entityId,
+        modelProvider: MODEL_PROVIDER,
+        modelName: MODEL_NAME,
+        promptVersion: spec.promptVersion,
+      });
 
       const model = await callModelJson(spec.system, JSON.stringify(payload));
       const draft =

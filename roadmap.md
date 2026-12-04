@@ -1,5 +1,14 @@
 # Phase 2 Implementation Roadmap
 
+## Intelligence Phase 1 follow-up hardening
+- [x] Inventory and reconcile tenant-facing AI entrypoints with fail-closed entitlement, role, flag and usage checks.
+- [x] Require durable run reservation before every tenant model call; documented the remaining non-atomic count-plus-insert quota race without schema changes.
+- [x] Align tenant AI with the existing canceled paid-through workspace contract; no SQL required or applied.
+- [x] Treat metadata-only specialist sources as unverified practice recommendations until excerpts and sections are reviewed.
+- [x] Run focused and full offline tests, inspect preview build, and record exact results and remaining blockers.
+- [ ] Deferred: organization deletion improvement suggestion 3 until isolated restore; retain the existing fail-closed guard, fixed SQL and coverage regression tests unchanged.
+- [ ] Deferred: atomic quota reservation and environment-specific paid entitlement would require separately reviewed schema/RLS work after the restore hold; existing payment-environment behavior is unchanged.
+
 ## Commercialization items 2 through 7 (no publication)
 - [ ] 2. Scoped Sales review/tests done; founder supplied 2026-11-29 05:34:43 UTC backup and downloaded export. Shared application still needs recovery-risk decision and fresh compatible preflight.
 - [x] 3. Substantive private governance drafts and founder-only register (adoption requires counsel/founder review).

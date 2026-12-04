@@ -17,7 +17,7 @@ export const createAiExecutiveSummary = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { resolveAiContext, adminClient, callModelJson, MODEL_NAME, MODEL_PROVIDER } =
+    const { resolveAiContext, adminClient, reserveAiRun, callModelJson, MODEL_NAME, MODEL_PROVIDER } =
       await import("./ai.server");
 
     try {
@@ -72,21 +72,14 @@ export const createAiExecutiveSummary = createServerFn({ method: "POST" })
 
       const admin = await adminClient();
       const startedAt = Date.now();
-      const { data: run } = await admin
-        .from("ai_runs")
-        .insert({
-          organization_id: ai.organizationId,
-          user_id: userId,
-          feature_type: "executive_summary",
-          model_provider: MODEL_PROVIDER,
-          model_name: MODEL_NAME,
-          prompt_version: PROMPT_VERSION,
-          status: "running",
-          token_usage: {},
-        })
-        .select("id")
-        .single();
-      const runId = (run?.id as string | undefined) ?? null;
+      const runId = await reserveAiRun(admin, {
+        organizationId: ai.organizationId,
+        userId,
+        featureType: "executive_summary",
+        modelProvider: MODEL_PROVIDER,
+        modelName: MODEL_NAME,
+        promptVersion: PROMPT_VERSION,
+      });
 
       const payload = {
         period_months: data.periodMonths,

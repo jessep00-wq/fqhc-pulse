@@ -1,9 +1,12 @@
-// Shared server-side guard for every AI Quality Operations function:
-// authentication, organization resolution, role check, feature flag,
-// rate limiting, and run logging. Never trust organization_id or role
-// values supplied by the browser — both are derived here from the token.
+// Shared server-side guard for tenant AI functions. Authentication happens
+// here; organization, role, entitlement, feature and usage checks are shared
+// with offline tests in ai-guard-core.ts. Browser-supplied orgs and roles are
+// never trusted.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { authorizeAi, type GuardOptions } from "./ai-guard-core.ts";
+export { finishAiRun, reserveAiRun } from "./ai-guard-core.ts";
+export type { GuardContext, GuardOptions } from "./ai-guard-core.ts";
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,24 +20,13 @@ export const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-export interface GuardContext {
-  // deno-lint-ignore no-explicit-any
-  supabase: any;
-  // deno-lint-ignore no-explicit-any
-  admin: any;
-  userId: string;
-  organizationId: string;
-  roles: string[];
-  canRunAi: boolean;
-}
-
-/** Max AI runs per organization per rolling hour. */
-const RATE_LIMIT_PER_HOUR = 60;
-
 export async function guard(
   req: Request,
-  opts: { flagKey: string },
-): Promise<{ ok: true; ctx: GuardContext } | { ok: false; response: Response }> {
+  opts: GuardOptions = {},
+): Promise<
+  | { ok: true; ctx: import("./ai-guard-core.ts").GuardContext }
+  | { ok: false; response: Response }
+> {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {
     return { ok: false, response: json({ error: "Unauthorized" }, 401) };
@@ -57,91 +49,15 @@ export async function guard(
     return { ok: false, response: json({ error: "Unauthorized" }, 401) };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("organization_id")
-    .eq("id", user.id)
-    .maybeSingle();
-  const organizationId = profile?.organization_id as string | null;
-  if (!organizationId) {
-    return {
-      ok: false,
-      response: json({ error: "No workspace is associated with this account." }, 403),
-    };
-  }
-
-  // Subscription gate — matches the existing AI assistant behaviour.
-  const { data: accessStatus } = await supabase.rpc("org_access_status", {
-    _org_id: organizationId,
-  });
-  if (accessStatus === "locked") {
-    return {
-      ok: false,
-      response: json({ error: "Subscription required to use AI features." }, 402),
-    };
-  }
-
-  const { data: roleRows } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id);
-  const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-  // Read-only users may view AI output but may not run it.
-  const canRunAi =
-    roles.includes("founder_admin") ||
-    roles.includes("internal_support") ||
-    roles.includes("org_admin") ||
-    roles.length === 0; // legacy accounts with no explicit role row are quality leads
-
-  // Feature flag: organization override wins over the global default.
-  const { data: flags } = await admin
-    .from("feature_flags")
-    .select("organization_id, enabled")
-    .eq("flag_key", opts.flagKey);
-  const orgFlag = (flags ?? []).find(
-    (f: { organization_id: string | null }) => f.organization_id === organizationId,
-  );
-  const globalFlag = (flags ?? []).find(
-    (f: { organization_id: string | null }) => f.organization_id === null,
-  );
-  const enabled = orgFlag ? orgFlag.enabled : (globalFlag?.enabled ?? false);
-  if (!enabled) {
-    return {
-      ok: false,
-      response: json({ error: "This capability is not enabled for your workspace." }, 403),
-    };
-  }
-
-  // Rate limit per organization.
-  const since = new Date(Date.now() - 3_600_000).toISOString();
-  const { count } = await admin
-    .from("ai_runs")
-    .select("id", { count: "exact", head: true })
-    .eq("organization_id", organizationId)
-    .gte("created_at", since);
-  if ((count ?? 0) >= RATE_LIMIT_PER_HOUR) {
-    return {
-      ok: false,
-      response: json(
-        { error: "Hourly AI limit reached for this workspace. Try again shortly." },
-        429,
-      ),
-    };
-  }
-
-  return {
-    ok: true,
-    ctx: { supabase, admin, userId: user.id, organizationId, roles, canRunAi },
-  };
+  const result = await authorizeAi(supabase, admin, user.id, opts);
+  if (!result.ok) return { ok: false, response: json({ error: result.error }, result.status) };
+  return result;
 }
 
 export const MODEL_PROVIDER = "lovable-ai";
 export const MODEL_NAME = "google/gemini-3-flash-preview";
 
-/**
- * Model-provider abstraction: one place to swap providers later.
- * Always returns parsed JSON matching the requested shape, or null.
- */
+/** Model-provider abstraction. Always returns parsed JSON when possible. */
 export async function callModelJson(
   systemPrompt: string,
   userPrompt: string,

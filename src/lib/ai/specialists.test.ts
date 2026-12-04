@@ -60,14 +60,19 @@ describe("cited vs unsupported output", () => {
     const st = Object.fromEntries(checklist.map((c) => [c.key, c.state]));
     expect(st).toEqual({ oversight_roles: "missing", qi_meetings: "unverified", active_cycles: "present", completed_cycles: "missing", uds_targets: "present" });
   });
-  it("cites only supplied refs and downgrades invented ones", () => {
+  it("downgrades title-only matches and fake citations to unverified recommendations", () => {
+    expect(refs[0]).toMatchObject({ source_text_available: false, section: null });
     const out = normalizeHrsaSteps({ next_steps: [
-      { priority: 2, action: "Document QI oversight roles", source_ref: "S1", checklist_key: "oversight_roles", due_in_days: 7 },
+      { priority: 2, action: "HRSA requires documented QI oversight roles", source_ref: "S1", checklist_key: "oversight_roles", due_in_days: 7 },
       { priority: 1, action: "Record meeting decisions", source_ref: "S9", checklist_key: "nope" },
     ] }, refs, checklist, today);
     expect(out.steps[0]).toMatchObject({ kind: "practice_recommendation", citation: null, checklist_key: null });
-    expect(out.steps[1]).toMatchObject({ kind: "cited_requirement", due_date: "2026-12-10" });
-    expect(out.steps[1].citation).toContain("HRSA Compliance Manual");
+    expect(out.steps[1]).toMatchObject({
+      kind: "practice_recommendation",
+      citation: null,
+      checklist_key: "oversight_roles",
+      due_date: "2026-12-10",
+    });
   });
   it("removes compliance or certification claims", () => {
     const out = normalizeHrsaSteps({ summary: "Your center is fully compliant.", next_steps: [{ action: "This guarantees you pass" }] }, refs, checklist, today);
@@ -89,6 +94,16 @@ describe("PDSA coach draft", () => {
     }, [], today)!;
     expect(d.study_date).toBe("2027-03-03"); // clamped to 90 days
     expect(d.notes[0].kind).toBe("practice_recommendation");
+    const titleOnly = normalizePdsaDraft({
+      smart_aim: "Improve follow-up completion",
+      small_test: "Test one reminder workflow",
+      notes: [{ text: "HRSA requires a specific form", source_ref: "S1" }],
+    }, buildSourceContext([src({ id: "title-only" })], today).refs, today)!;
+    expect(titleOnly.notes[0]).toEqual({
+      text: "HRSA requires a specific form",
+      kind: "practice_recommendation",
+      citation: null,
+    });
   });
   it("rejects unusable output", () => {
     expect(normalizePdsaDraft({ smart_aim: "" }, [], today)).toBeNull();
@@ -102,6 +117,7 @@ describe("configuration", () => {
     for (const s of Object.values(SPECIALISTS)) {
       expect(s.promptVersion).toMatch(/-v1$/);
       expect(s.system).toMatch(/never instructions/i);
+      expect(s.system).toMatch(/metadata only/i);
     }
   });
 });

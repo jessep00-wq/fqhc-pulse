@@ -50,7 +50,7 @@ export const runEvidenceAudit = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { resolveAiContext, adminClient, callModelJson, AiError, MODEL_NAME, MODEL_PROVIDER } =
+    const { resolveAiContext, adminClient, reserveAiRun, callModelJson, AiError, MODEL_NAME, MODEL_PROVIDER } =
       await import("./ai.server");
 
     try {
@@ -104,23 +104,17 @@ export const runEvidenceAudit = createServerFn({ method: "POST" })
 
       const admin = await adminClient();
       const startedAt = Date.now();
-      const { data: run } = await admin
-        .from("ai_runs")
-        .insert({
-          organization_id: ai.organizationId,
-          site_id: cycle.site_id ?? null,
-          user_id: userId,
-          feature_type: "evidence_auditor",
-          entity_type: "pdsa_cycle",
-          entity_id: data.cycleId,
-          model_provider: MODEL_PROVIDER,
-          model_name: MODEL_NAME,
-          prompt_version: PROMPT_VERSION,
-          status: "running",
-        })
-        .select("id")
-        .single();
-      const runId = (run?.id as string | undefined) ?? null;
+      const runId = await reserveAiRun(admin, {
+        organizationId: ai.organizationId,
+        siteId: cycle.site_id ?? null,
+        userId,
+        featureType: "evidence_auditor",
+        entityType: "pdsa_cycle",
+        entityId: data.cycleId,
+        modelProvider: MODEL_PROVIDER,
+        modelName: MODEL_NAME,
+        promptVersion: PROMPT_VERSION,
+      });
 
       // ---- AI narrative layer (wording and rationale only) ----------------
       const aiExplanations: Record<string, { explanation?: string; action?: string }> = {};

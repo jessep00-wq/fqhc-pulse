@@ -46,7 +46,7 @@ export const generateActionOptions = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { resolveAiContext, adminClient, callModelJson, MODEL_NAME, MODEL_PROVIDER } =
+    const { resolveAiContext, adminClient, reserveAiRun, callModelJson, MODEL_NAME, MODEL_PROVIDER } =
       await import("./ai.server");
 
     try {
@@ -115,22 +115,16 @@ export const generateActionOptions = createServerFn({ method: "POST" })
 
       const admin = await adminClient();
       const startedAt = Date.now();
-      const { data: run } = await admin
-        .from("ai_runs")
-        .insert({
-          organization_id: ai.organizationId,
-          user_id: userId,
-          feature_type: "action_copilot",
-          entity_type: data.findingId ? "ai_finding" : "measure_signal",
-          entity_id: data.findingId ?? data.signalId,
-          model_provider: MODEL_PROVIDER,
-          model_name: MODEL_NAME,
-          prompt_version: PROMPT_VERSION,
-          status: "running",
-        })
-        .select("id")
-        .single();
-      const runId = (run?.id as string | undefined) ?? null;
+      const runId = await reserveAiRun(admin, {
+        organizationId: ai.organizationId,
+        userId,
+        featureType: "action_copilot",
+        entityType: data.findingId ? "ai_finding" : "measure_signal",
+        entityId: data.findingId ?? data.signalId,
+        modelProvider: MODEL_PROVIDER,
+        modelName: MODEL_NAME,
+        promptVersion: PROMPT_VERSION,
+      });
 
       const model = await callModelJson(
         SYSTEM_PROMPT,

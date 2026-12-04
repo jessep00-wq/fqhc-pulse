@@ -1,85 +1,63 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import {
+  corsHeaders,
+  finishAiRun,
+  guard,
+  json,
+  MODEL_NAME,
+  MODEL_PROVIDER,
+  reserveAiRun,
+  type GuardContext,
+} from "../_shared/ai-guard.ts";
+import { hasPatientIdentifier } from "../_shared/phi.ts";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  let admin: GuardContext["admin"] | null = null;
+  let runId: string | null = null;
+  const startedAt = Date.now();
   try {
-    // --- Auth check using getUser() (server-side, rejects anon key) ---
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // This legacy assistant has no feature-flag row. Preserve its availability,
+    // role rules and founder/internal-support billing bypass while making every
+    // lookup fail closed. A workspace is required for durable usage logging.
+    const gated = await guard(req, { allowBillingBypass: true });
+    if (!gated.ok) return gated.response;
+    const { ctx } = gated;
+    admin = ctx.admin;
+    if (!ctx.canRunAi) {
+      return json({ error: "Your role does not permit running the AI assistant." }, 403);
     }
-
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      global: { headers: { Authorization: authHeader } },
-    });
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Gate AI on subscription status — locked/expired-trial orgs should not
-    // be able to consume AI quota (audit item 16).
-    const { data: profileRow } = await supabase
-      .from("profiles")
-      .select("organization_id")
-      .eq("id", user.id)
-      .maybeSingle();
-    const orgId = profileRow?.organization_id as string | null | undefined;
-
-    // Founder admins / internal support bypass the subscription gate.
-    const { data: roleRows } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id);
-    const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-    const bypassBilling =
-      roles.includes("founder_admin") || roles.includes("internal_support");
-
-    if (orgId && !bypassBilling) {
-      const { data: status } = await supabase.rpc("org_access_status", { _org_id: orgId });
-      if (status === "locked") {
-        return new Response(
-          JSON.stringify({ error: "Subscription required to use the AI assistant." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-    }
-    // --- End auth check ---
 
     const body = await req.json();
     const uds_measure = typeof body.uds_measure === "string" ? body.uds_measure.slice(0, 200) : "";
     const context = typeof body.context === "string" ? body.context.slice(0, 500) : "";
-
-    if (!uds_measure) {
-      return new Response(
-        JSON.stringify({ error: "Invalid or missing uds_measure" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    if (!uds_measure) return json({ error: "Invalid or missing uds_measure" }, 400);
+    if (hasPatientIdentifier(uds_measure) || hasPatientIdentifier(context)) {
+      return json(
+        { error: "This looks like it contains patient-identifying information. Remove it and try again." },
+        400,
       );
+    }
+
+    runId = await reserveAiRun(admin, {
+      organizationId: ctx.organizationId,
+      userId: ctx.userId,
+      featureType: "ai_root_cause",
+      entityType: "organization",
+      entityId: null,
+      modelProvider: MODEL_PROVIDER,
+      modelName: MODEL_NAME,
+      promptVersion: "ai-root-cause-v2",
+    });
+    if (!runId) {
+      return json({ error: "Usage could not be recorded, so nothing was generated." }, 503);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const systemPrompt = `You are an expert FQHC quality improvement consultant specializing in UDS clinical measures and HRSA compliance. 
+    const systemPrompt = `You are an expert FQHC quality improvement consultant specializing in UDS clinical measures and HRSA compliance.
 
 When given a UDS measure, provide a concise root cause analysis following FQHC best practices. Structure your response as:
 
@@ -96,56 +74,48 @@ ${context ? `Additional context: ${context}` : ""}
 
 Provide a structured root cause analysis that our QI team can use to design a PDSA cycle.`;
 
-    const response = await fetch(
-      "https://ai.gateway.lovable.dev/v1/chat/completions",
-      {
+    let response: Response;
+    try {
+      response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${LOVABLE_API_KEY}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
+          model: MODEL_NAME,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt },
           ],
         }),
-      }
-    );
+      });
+    } catch (error) {
+      await finishAiRun(admin, runId, "failed", startedAt, "provider_unreachable");
+      throw error;
+    }
 
     if (!response.ok) {
+      await finishAiRun(admin, runId, "failed", startedAt, `provider_${response.status}`);
       if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Please try again shortly." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return json({ error: "Rate limit exceeded. Please try again shortly." }, 429);
       }
       if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI credits exhausted. Please add funds in Settings." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return json({ error: "AI credits exhausted. Please add funds in Settings." }, 402);
       }
       console.error("AI gateway error:", response.status);
-      return new Response(
-        JSON.stringify({ error: "AI service unavailable" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return json({ error: "AI service unavailable" }, 500);
     }
 
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content || "Unable to generate analysis.";
-
-    return new Response(
-      JSON.stringify({ analysis: content }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    await finishAiRun(admin, runId, "succeeded", startedAt, null, data.usage ?? {});
+    return json({ analysis: content });
   } catch (e) {
+    if (admin && runId) {
+      await finishAiRun(admin, runId, "failed", startedAt, "request_failed");
+    }
     console.error("ai-root-cause error:", e);
-    return new Response(
-      JSON.stringify({ error: "An error occurred processing your request" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return json({ error: "An error occurred processing your request" }, 500);
   }
 });
