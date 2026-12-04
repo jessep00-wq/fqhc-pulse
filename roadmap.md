@@ -1,5 +1,11 @@
 # Phase 2 Implementation Roadmap
 
+## Intelligence Phase 1 isolated pilot verification
+- [x] Exercise the actual specialist handler with mocked auth, database and provider boundaries (32 new tests).
+- [x] Exercise real SpecialistPanel and feature-flag hook in a separate synthetic browser harness (68 assertions).
+- [x] Record 91 focused passing tests, browser receipts, credit snapshot and separate restore/live blockers; no shared database access.
+- [ ] Pilot acceptance: incomplete PDSA drafts can pass normalization and unsupported requirement wording is retained despite unverified labels; documented for a separate narrow correction, no runtime changes in this verification pass.
+
 ## Intelligence Phase 1 follow-up hardening
 - [x] Inventory and reconcile tenant-facing AI entrypoints with fail-closed entitlement, role, flag and usage checks.
 - [x] Require durable run reservation before every tenant model call; documented the remaining non-atomic count-plus-insert quota race without schema changes.

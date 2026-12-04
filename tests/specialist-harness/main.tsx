@@ -1,0 +1,10 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SpecialistPanel } from "../../src/components/ai/SpecialistPanel";
+import { CYCLE } from "./fixtures";
+import "../../src/styles.css";
+const root = document.getElementById("root");
+if (!root) throw new Error("Fixture root missing");
+const binder = location.pathname === "/binder";
+createRoot(root).render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}><main className="mx-auto max-w-3xl p-6"><h1 className="mb-4 text-xl">{binder ? "Synthetic audit binder context" : "Synthetic PDSA detail context"}</h1>{binder ? <SpecialistPanel specialist="hrsa_readiness" /> : <SpecialistPanel specialist="pdsa_coach" cycleId={CYCLE} />}</main></QueryClientProvider>);
