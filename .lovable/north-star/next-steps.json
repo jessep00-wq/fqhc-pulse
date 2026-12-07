@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "run_id": "01a2523d-de4e-731b-80d5-c1ea7bf1a3f1",
+  "refreshed_at": "2026-12-07T20:44:26.12974611Z",
+  "nudged_at": "2026-12-07T19:55:39.537Z",
+  "period": "Nov 30 – Dec 7, 2026",
+  "window": {
+    "from": "2026-11-30",
+    "to": "2026-12-07",
+    "visits": 42
+  },
+  "reports": [
+    "reports/User behaviour 2026-12-07.html"
+  ],
+  "steps": [
+    {
+      "id": "accept-quality-director-role",
+      "title": "Let every role on the sign-up form save",
+      "status": "open",
+      "problem": "Quality Directors can't create an account or switch to that role",
+      "cause": "Sign-up and Settings offer \"Quality Director\", but the app only saves the original five roles, so picking it ends in an error and no account.",
+      "kind": "change",
+      "cta": "Let Quality Directors join",
+      "change": "Accept every role the sign-up form and Settings list, so each one saves without an error.",
+      "message": "Fix sign-up so every role it offers saves: picking \"Quality Director\" on the sign-up form, or \"Quality Director\" or \"Administrator\" in Settings, is refused because only the original five roles are accepted, so a new trial user who picks it gets an error and no account. Make every listed role save, and check that sign-up with \"Quality Director\" creates the account. This is step accept-quality-director-role in .lovable/north-star/next-steps.json.",
+      "finding_id": "9cfa6f71-2694-50a3-8db7-16de1855241c",
+      "context": "QA review bug (high): the staff role rule in the database allows only Front Desk, MA/RN, Provider, Care Coordinator and QI Manager; the sign-up form also offers Quality Director, and Settings also offers Quality Director and Administrator. 4 of 42 visits opened the sign-in page in the week of Nov 30 – Dec 7, 2026; 9 visits that opened only site-map addresses look automated. Goal editing is limited to QI Manager and Quality Director, so the role matters after sign-up too. Change the role rule with a database migration and keep the form, Settings and the rule listing the same roles."
+    },
+    {
+      "id": "fix-broken-shared-links",
+      "title": "Send broken shared links to the right page",
+      "status": "open",
+      "why": "3 of 33 visits opened a shared link to a page the app doesn't have, and none of them opened another page.",
+      "problem": "Visitors from shared links land on a missing page",
+      "cause": "The readiness link shared on LinkedIn, an old blog link and a newsletter link open \"Page not found\", so visitors see nothing about the app.",
+      "kind": "change",
+      "cta": "Fix broken shared links",
+      "change": "Send these links to the readiness check and the closest guide, so visitors see real content.",
+      "message": "Send my broken shared links to the right page: the readiness check link shared on LinkedIn is missing its question mark, and an old blog post link and a newsletter link open \"Page not found\". 3 of 42 visits this week arrived on one of them and left without seeing another page. Send the readiness link to the readiness check, the other two to the closest guide, and give the not-found screen links to the readiness check and the guides. This is next step fix-broken-shared-links from reports/User behaviour 2026-12-07.html.",
+      "reports": [
+        "reports/User behaviour 2026-12-07.html"
+      ],
+      "context": "Week of Nov 30 – Dec 7, 2026: 42 visits; 9 that opened only site-map addresses look automated, leaving 33. Of those 33, 3 entered on missing pages, each viewing 1 page: the readiness check address with its tracking text glued on without a question mark (from a LinkedIn post), a blog post address and a newsletter address. The app has no blog or newsletter pages; the readiness check and the guides exist. The not-found screen only offers a link home."
+    },
+    {
+      "id": "invite-health-centers-to-trial",
+      "title": "Invite health center quality leads to a free trial",
+      "status": "open",
+      "why": "4 of 33 visits opened the sign-in page.",
+      "problem": "Few health center quality teams reach the app to run a cycle",
+      "cause": "Most visits read one guide or the home page and leave, so few quality teams start a trial and run an improvement cycle.",
+      "kind": "change",
+      "cta": "Invite quality leads to try",
+      "change": "Send a short personal invite to health center quality leads you know, so they start a cycle.",
+      "message": "Help me invite health center quality leads I know to start a free trial of MeasureWise and run their first improvement cycle: only 4 of 33 visits this week opened the sign-in page. Write a short, personal invite I can send myself, and ask me who I plan to send it to and which channel I use. This is step invite-health-centers-to-trial in .lovable/north-star/next-steps.json.",
+      "context": "Week of Nov 30 – Dec 7, 2026: 42 visits; 9 that opened only site-map addresses look automated, leaving 33. Of those 33: 24 had no known source, 4 came from Bing, 3 from Facebook, 2 returned from Google sign-in; 29 viewed one page; 4 opened the sign-in page. Entry pages: guides 11, home 10, template store 4. No marketing plan is saved. Use the marketing skill for the invite; the builder sends it outside the app."
+    }
+  ]
+}
