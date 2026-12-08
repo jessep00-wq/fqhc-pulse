@@ -283,6 +283,22 @@ describe("operational revenue edge cases", () => {
     expect(r.arr).toBe(1490);
     expect(r.customers[0]?.annual).toBe(true);
   });
+  it("counts the yearly health center price (solo_center_annual) as $1,788 a year", () => {
+    const r = computeRevenue(
+      [
+        sub({
+          billing_interval: null,
+          stripe_price_id: "solo_center_annual",
+          recurring_amount_cents: 178800,
+        }),
+      ],
+      DEFAULT_SETTINGS,
+    );
+    expect(r.arr).toBe(1788);
+    expect(r.mrr).toBe(149);
+    expect(r.customers[0]?.annual).toBe(true);
+    expect(DEFAULT_SETTINGS.annualTotals.solo).toBe(1788);
+  });
   it("uses a newer cancellation instead of an older paid record", () => {
     const r = computeRevenue(
       [sub({}), sub({ status: "canceled", updated_at: "2026-11-28" })],

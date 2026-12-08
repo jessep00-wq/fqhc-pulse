@@ -6,9 +6,9 @@ export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       { title: "Pricing | MeasureWise for FQHC Quality Teams" },
-      { name: "description", content: "Solo, Multi-site, and Network plans for FQHC quality programs. Every paid plan starts with a 14-day free trial." },
+      { name: "description", content: "One flat yearly price per health center: $1,788 a year, all sites and unlimited users included. 14-day free trial." },
       { property: "og:title", content: "Pricing | MeasureWise for FQHC Quality Teams" },
-      { property: "og:description", content: "Solo, Multi-site, and Network plans for FQHC quality programs. Every paid plan starts with a 14-day free trial." },
+      { property: "og:description", content: "One flat yearly price per health center: $1,788 a year, all sites and unlimited users included. 14-day free trial." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://measurewise.org/pricing" },
       { name: "twitter:card", content: "summary_large_image" },

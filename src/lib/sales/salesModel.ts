@@ -197,7 +197,7 @@ export const LAUNCH_CHECKLIST = [
 ];
 export const DEFAULT_SETTINGS: SalesSettings = {
   prices: { solo: 149, multi: 349, network: 699 },
-  annualTotals: { solo: 1490, multi: 3490, network: 6990 },
+  annualTotals: { solo: 1788, multi: 3490, network: 6990 },
   annualPriceIds: [],
   targets: { founding: 3, customers2027: 25, arr2027: 90000 },
   weekly: {
@@ -308,7 +308,7 @@ export function computeRevenue(
     const interval =
       r.billing_interval ??
       (s.annualPriceIds.includes(key) ||
-      /^(solo|multi|network)_annual$/.test(key)
+      /^((solo|multi|network)_annual|solo_center_annual)$/.test(key)
         ? "year"
         : /^(solo|multi|network)_monthly$/.test(key)
           ? "month"

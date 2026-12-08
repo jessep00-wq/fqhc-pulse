@@ -9,7 +9,6 @@ import {
   Infinity,
   Shield,
   ArrowLeft,
-  Lock,
   Loader2,
 } from "lucide-react";
 
@@ -20,7 +19,7 @@ import { toast } from "sonner";
 import { SEO } from "@/components/SEO";
 import { PublicPageLayout } from "@/components/PublicPageLayout";
 import { BRAND } from "@/lib/brand";
-import { PLANS, lookupKey, usd } from "@/lib/pricingPlans";
+import { CURRENT_LOOKUP_KEY, HEALTH_CENTER_PLAN, usd } from "@/lib/pricingPlans";
 import { savePlanIntent } from "@/lib/planIntent";
 import { trackAnonEvent } from "@/lib/trackEvent";
 
@@ -33,27 +32,22 @@ const pricingJsonLd = {
   operatingSystem: "Web",
   description: "Quality operations platform for FQHCs — PDSA cycles, UDS tracking, SPC charts, HRSA Audit Binders.",
   offers: [
-    { "@type": "Offer", name: "Solo Clinic", price: "149", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Multi-Site", price: "349", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Network", price: "699", priceCurrency: "USD" },
+    {
+      "@type": "Offer",
+      name: "Health Center",
+      price: "1788",
+      priceCurrency: "USD",
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: "1788",
+        priceCurrency: "USD",
+        unitCode: "ANN",
+      },
+    },
   ],
 };
 
-const getTiers = (annual: boolean) =>
-  PLANS.map((plan) => ({
-    id: plan.id,
-    name: plan.name,
-    lookupKey: lookupKey(plan.id, annual ? "annual" : "monthly"),
-    price: usd(annual ? plan.annualMonthlyPrice : plan.monthlyPrice),
-    monthlyPrice: usd(plan.monthlyPrice),
-    period: "/month",
-    annualTotal: annual ? `${usd(plan.annualTotal)}/yr` : undefined,
-    description: plan.description,
-    highlight: plan.highlight ?? false,
-    badge: plan.badge,
-    cta: "Start 14-day free trial",
-    features: plan.features,
-  }));
+const plan = HEALTH_CENTER_PLAN;
 
 
 const differentiators = [
@@ -71,16 +65,14 @@ const differentiators = [
   },
   {
     icon: Shield,
-    title: "Per-site, not per-person",
+    title: "Per health center, not per person",
     description:
-      "Priced the way FQHCs actually budget — by site, by HRSA grant, by program. Not by individual employee.",
+      "Priced the way FQHCs actually budget: by health center and HRSA grant. Not by site, and not by individual employee.",
   },
 ];
 
 export default function Pricing() {
-  const [annual, setAnnual] = useState(false);
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
-  const tiers = getTiers(annual);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -93,7 +85,7 @@ export default function Pricing() {
       navigate("/auth?signup=true");
       return;
     }
-    const billing: "monthly" | "annual" = annual ? "annual" : "monthly";
+    const billing = "annual" as const;
     trackAnonEvent("plan_selected", { priceId: lookupKey, billing });
     savePlanIntent(lookupKey, billing);
     if (!user) {
@@ -123,7 +115,7 @@ export default function Pricing() {
     <PublicPageLayout>
       <SEO
         title="MeasureWise Pricing | Plans for FQHC Quality Teams"
-        description="Flat per-site pricing for FQHC quality ops: Solo $149, Multi-Site $349, Network $699. 14-day free trial on every plan."
+        description="One flat price per health center for FQHC quality ops: $1,788 a year ($149 a month equivalent), all sites and unlimited users included. 14-day free trial."
         canonical={`${BRAND.url}/pricing`}
         jsonLd={pricingJsonLd}
 
@@ -139,120 +131,62 @@ export default function Pricing() {
             <span className="text-primary">FQHC quality teams</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Three flat per-site monthly plans built for how Federally Qualified Health Centers actually budget for quality software. Unlimited users, unlimited PDSA cycles, and no "contact sales" wall — a QI Director can sign up without procurement approval.
+            One flat yearly price per health center, built for how Federally Qualified Health Centers actually budget for quality software. All of your sites and unlimited users are included, with unlimited PDSA cycles and no "contact sales" wall. A QI Director can sign up without procurement approval.
           </p>
 
           <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
             For context: enterprise QI and population health analytics contracts typically run
             five or six figures a year, priced per seat and gated behind procurement. This is a
-            flat monthly number a quality director can approve.
+            flat yearly number a quality director can approve.
           </p>
 
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-5 py-2 text-sm font-medium text-primary">
             14 days free, no card to start
           </div>
 
-          {/* Billing toggle */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
-            <span className={`text-sm font-medium ${!annual ? "text-foreground" : "text-muted-foreground"}`}>
-              Billed Monthly
-            </span>
-            <button
-              onClick={() => setAnnual(!annual)}
-              role="switch"
-              aria-checked={annual}
-              className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
-                annual ? "bg-primary" : "bg-muted-foreground/30"
-              }`}
-              aria-label="Toggle annual billing"
-            >
-              <span
-                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${
-                  annual ? "translate-x-6" : "translate-x-1"
-                }`}
-              />
-            </button>
-            <span className={`text-sm font-medium ${annual ? "text-foreground" : "text-muted-foreground"}`}>
-              Billed Annually
-            </span>
-            <span className="rounded-full bg-success/10 text-success border border-success/20 px-3 py-0.5 text-xs font-semibold">
-              Save 2 months
-            </span>
-          </div>
-
         </div>
       </section>
 
-      {/* Pricing cards */}
+      {/* Pricing card */}
       <section className="pb-24 px-6">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-6">
-          {tiers.map((tier) => (
-            <Card
-              key={tier.name}
-              className={`relative flex flex-col border-border ${
-                tier.highlight
-                  ? "border-primary shadow-lg ring-2 ring-primary/20 md:scale-105"
-                  : ""
-              }`}
-            >
-              {tier.badge && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-semibold text-primary-foreground">
-                  {tier.badge}
-                </div>
-              )}
-              <CardHeader className={`text-center pb-4 ${tier.highlight ? "bg-gradient-to-b from-primary/5 to-transparent rounded-t-lg" : ""}`}>
-                <CardTitle className="text-xl">{tier.name}</CardTitle>
-                <CardDescription className="text-sm">{tier.description}</CardDescription>
-                <div className="pt-4 flex items-baseline justify-center gap-2">
-                  {annual && (
-                    <span className="text-lg font-semibold text-muted-foreground line-through">
-                      {tier.monthlyPrice}
-                    </span>
-                  )}
-                  <span className="text-4xl font-extrabold text-foreground">{tier.price}</span>
-                  {tier.period && <span className="text-muted-foreground text-sm">{tier.period}</span>}
-                </div>
-                {tier.annualTotal && (
-                  <p className="text-xs text-muted-foreground mt-1">{tier.annualTotal} billed annually</p>
+        <div className="max-w-md mx-auto">
+          <Card className="relative flex flex-col border-primary shadow-lg ring-2 ring-primary/20">
+            <CardHeader className="text-center pb-4 bg-linear-to-b from-primary/5 to-transparent rounded-t-lg">
+              <CardTitle className="text-xl">{plan.name}</CardTitle>
+              <CardDescription className="text-sm">{plan.description}</CardDescription>
+              <div className="pt-4 flex items-baseline justify-center gap-2">
+                <span className="text-4xl font-extrabold text-foreground">{usd(plan.annualMonthlyPrice)}</span>
+                <span className="text-muted-foreground text-sm">/month</span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">
+                Billed {usd(plan.annualTotal)} a year, upfront
+              </p>
+            </CardHeader>
+            <CardContent className="flex flex-col flex-1">
+              <ul className="space-y-3 flex-1">
+                {plan.features.map((f) => (
+                  <li key={f.text} className="flex items-start gap-2 text-sm">
+                    <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                    <span className="text-foreground">{f.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                className="w-full mt-6"
+                onClick={() => handleSubscribe(CURRENT_LOOKUP_KEY)}
+                aria-label={`Start 14-day free trial for the ${plan.name} plan, billed yearly`}
+                disabled={loadingKey === CURRENT_LOOKUP_KEY}
+              >
+                {loadingKey === CURRENT_LOOKUP_KEY ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    Start 14-day free trial <ArrowRight className="ml-2 h-4 w-4" />
+                  </>
                 )}
-              </CardHeader>
-              <CardContent className="flex flex-col flex-1">
-                <ul className="space-y-3 flex-1">
-                  {tier.features.map((f) => (
-                    <li key={f.text} className="flex items-start gap-2 text-sm">
-                      {f.locked ? (
-                        <Lock className="h-4 w-4 text-muted-foreground/40 mt-0.5 shrink-0" />
-                      ) : (
-                        <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                      )}
-                      <span className={f.locked ? "text-muted-foreground" : "text-foreground"}>
-                        {f.text}
-                        {f.lockedLabel && (
-                          <span className="block text-xs text-muted-foreground mt-0.5">{f.lockedLabel}</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  className="w-full mt-6"
-                  variant={tier.highlight ? "default" : "outline"}
-                  onClick={() => handleSubscribe(tier.lookupKey)}
-                  aria-label={`Start 14-day free trial for the ${tier.name} plan, billed ${annual ? "annually" : "monthly"}`}
-                  disabled={loadingKey === tier.lookupKey}
-                >
-                  {loadingKey === tier.lookupKey ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <>
-                      {tier.lookupKey === null ? tier.cta : tier.cta}{" "}
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </>
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
@@ -349,15 +283,15 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* Why per-site */}
+      {/* Why per health center */}
       <section className="py-20 px-6 bg-muted/30">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-3xl font-bold text-foreground text-center mb-4">
-            Why per-site pricing?
+            Why per health center pricing?
           </h2>
           <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
             Enterprise QI vendors charge per seat, forcing FQHCs to limit who can participate.
-            We believe every team member — from QI Director to frontline MA — should have access.
+            We believe every team member, from QI Director to frontline MA, should have access.
           </p>
           <div className="grid md:grid-cols-3 gap-8">
             {differentiators.map((d) => (
@@ -391,11 +325,11 @@ export default function Pricing() {
               },
               {
                 q: "Do you offer annual billing?",
-                a: "Yes. Toggle to annual billing and get 2 months free on every paid plan. Annual contracts are easier to write into HRSA grants and operational budgets — no monthly credit card hassle.",
+                a: "MeasureWise is billed yearly at $1,788 per health center, which works out to $149 a month. One yearly charge is easier to write into HRSA grants and operating budgets than a monthly card charge.",
               },
               {
                 q: "What counts as a 'site'?",
-                a: "A site is a physical clinic location. If you have three buildings serving patients, that's three sites. Mobile units and school-based programs count as separate sites.",
+                a: "You do not need to count sites. One price covers every site of one health center, including mobile units and school-based programs. A separate health center, with its own HRSA grant, is a separate subscription.",
               },
               {
                 q: "Is there really no per-user fee?",
@@ -403,11 +337,11 @@ export default function Pricing() {
               },
               {
                 q: "Can I cancel anytime?",
-                a: "Yes. Monthly plans cancel anytime with no early termination fees. Annual plans run through the end of the billing year — no partial refunds, but no auto-renewal surprises either.",
+                a: "Yes. Cancel during the 14-day trial and you are not charged. After that, MeasureWise is billed yearly: you can cancel at any point, your workspace stays open through the end of the year you paid for, and it does not renew. There are no early termination fees and no partial refunds for unused months.",
               },
               {
                 q: "How does this compare to KaiNexus or RLDatix?",
-                a: "Those platforms charge per user and hide pricing behind a sales call. MeasureWise publishes transparent per-site pricing that's typically 60-80% less for an FQHC.",
+                a: "Those platforms charge per user and hide pricing behind a sales call. MeasureWise publishes transparent per-center pricing that's typically 60-80% less for an FQHC.",
               },
             ].map((faq) => (
               <div key={faq.q}>

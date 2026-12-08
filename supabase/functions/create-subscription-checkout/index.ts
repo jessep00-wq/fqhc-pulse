@@ -10,6 +10,7 @@ const corsHeaders = {
 };
 
 const SUB_PRICE_LOOKUP_KEYS = new Set([
+  "solo_center_annual",
   "solo_monthly",
   "solo_annual",
   "multi_monthly",
@@ -19,6 +20,7 @@ const SUB_PRICE_LOOKUP_KEYS = new Set([
 ]);
 
 const PLAN_FROM_LOOKUP: Record<string, "solo" | "multi" | "network"> = {
+  solo_center_annual: "solo",
   solo_monthly: "solo",
   solo_annual: "solo",
   multi_monthly: "multi",

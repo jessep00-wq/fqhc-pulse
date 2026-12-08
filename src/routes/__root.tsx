@@ -43,9 +43,18 @@ const SOFTWARE_JSON_LD = JSON.stringify({
     url: "https://measurewise.org",
   },
   offers: [
-    { "@type": "Offer", name: "Solo", price: "149", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Multi-Site", price: "349", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Network", price: "699", priceCurrency: "USD" },
+    {
+      "@type": "Offer",
+      name: "Health Center",
+      price: "1788",
+      priceCurrency: "USD",
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: "1788",
+        priceCurrency: "USD",
+        unitCode: "ANN",
+      },
+    },
   ],
 });
 

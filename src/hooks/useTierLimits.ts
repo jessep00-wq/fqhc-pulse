@@ -13,7 +13,7 @@ export interface TierLimits {
 
 const LIMITS_BY_TIER: Record<PlanTier, TierLimits> = {
   free: { maxCycles: 3, maxUsers: 1, maxSites: 1, watermarkExports: true, tier: "free" },
-  solo: { maxCycles: Infinity, maxUsers: Infinity, maxSites: 1, watermarkExports: false, tier: "solo" },
+  solo: { maxCycles: Infinity, maxUsers: Infinity, maxSites: Infinity, watermarkExports: false, tier: "solo" },
   multi: { maxCycles: Infinity, maxUsers: Infinity, maxSites: 5, watermarkExports: false, tier: "multi" },
   network: { maxCycles: Infinity, maxUsers: Infinity, maxSites: Infinity, watermarkExports: false, tier: "network" },
 };
@@ -58,7 +58,8 @@ export function useTierLimits() {
   });
 
   // Founder admin gets Network-tier (unlimited) regardless of subscription.
-  // During trial, give Solo-equivalent access (full features, single site).
+  // During trial, give Solo-equivalent access: full features and every site
+  // of the health center (one center price covers all of its sites).
   const effectivePlan: PlanTier = isFounderBypass
     ? "network"
     : isPaid
