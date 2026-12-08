@@ -266,14 +266,14 @@ export default function Pricing() {
             Be one of our first three health centers
           </h2>
           <p className="text-muted-foreground max-w-3xl mb-8">
-            We're opening the first three founding spots to health centers that want to shape MeasureWise with us. You pay the same annual price as everyone else. What you get on top is our time and a price that stays put.
+            We're opening the first three founding spots to health centers that want to shape MeasureWise with us. You get two months free in your first year, and no one after you does. What you get on top is our time and a price that stays put.
           </p>
           <div className="grid md:grid-cols-2 gap-8">
             {[
               {
                 title: "What founding health centers get",
                 items: [
-                  "Annual plan at today's published price, paid upfront: Solo Clinic $1,490, Multi-Site $3,490, Health Center Network $6,990",
+                  "Two months free in your first year: $1,490 paid upfront for the first year instead of $1,788. Offered to our first three health centers only.",
                   "That price locked for your first two renewals, as long as you renew on time",
                   "Onboarding done with you at no charge: your measures set up, your first PDSA cycle run, and your first Audit Binder exported together",
                   "Direct access to the founder, not a support queue",
@@ -330,9 +330,10 @@ export default function Pricing() {
           <ul className="space-y-3 max-w-3xl">
             {[
               "5 to 14 member centers: $1,200 per center a year",
-              "15 or more member centers: $950 per center a year",
+              "Each center after the 14th: $950 a year (15 centers come to $17,750 a year)",
               "Minimum of 5 member centers",
-              "Founding networks: the first two networks, up to 10 member centers each, pay the network price above and get founding terms: price locked for two renewals and every center onboarded with you.",
+              "To get the network rate, the network names its centers, signs one contract, appoints a rollout lead, and holds one shared onboarding",
+              "A member center buying on its own pays the single-center price of $1,788 a year",
             ].map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm text-foreground">
                 <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
