@@ -175,7 +175,7 @@ const sections: FeatureSection[] = [
       { icon: ShieldCheck, title: "AI Governance (NIST)", description: "Inventory the AI tools your health center uses, log vendor reviews and incidents, and score your posture against NIST AI RMF characteristics." },
       { icon: BookOpen, title: "Playbook Library", description: "Reference playbooks organized by clinical domain to start improvement work from a proven approach." },
       { icon: Users, title: "Team Roles & Staff Tasks", description: "Invite teammates, assign cycle tasks by role, and track what's due on the Staff Tasks page." },
-      { icon: Building2, title: "Network Dashboard, Network plan only", description: "Multi-site rollup comparing performance across the health centers in your network. Available on the Network plan." },
+      { icon: Building2, title: "Network Dashboard, for PCA and HCCN networks", description: "Multi-site rollup comparing performance across the member health centers in your network. Included when a primary care association or health center controlled network licenses MeasureWise for its member centers." },
     ],
     narrative: [
       {

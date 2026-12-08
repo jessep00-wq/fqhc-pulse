@@ -1289,7 +1289,7 @@ export default function PDSALab() {
           open={upgradeOpen}
           onClose={() => setUpgradeOpen(false)}
           feature="Free Plan Limit Reached"
-          description={`Your free plan includes up to 3 active PDSA cycles. Upgrade to Solo Clinic or higher for unlimited cycles, watermark-free exports, and more.`}
+          description={`Your free plan includes up to 3 active PDSA cycles. Upgrade to the Health Center plan for unlimited cycles, watermark-free exports, and more.`}
         />
       </div>
     </TooltipProvider>
