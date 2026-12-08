@@ -274,7 +274,7 @@ export default function Pricing() {
                 title: "What founding health centers get",
                 items: [
                   "Two months free in your first year: $1,490 paid upfront for the first year instead of $1,788. Offered to our first three health centers only.",
-                  "That price locked for your first two renewals, as long as you renew on time",
+                  "Your $1,788 yearly price locked for your first two renewals, as long as you renew on time",
                   "Onboarding done with you at no charge: your measures set up, your first PDSA cycle run, and your first Audit Binder exported together",
                   "Direct access to the founder, not a support queue",
                   "A quarterly roadmap call where your requests shape what we build next",
