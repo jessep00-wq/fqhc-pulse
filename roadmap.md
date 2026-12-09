@@ -1,10 +1,14 @@
 # Phase 2 Implementation Roadmap
 
+## Seven staff titles, authorized restore-hold exception
+- [x] Test signup profile creation and Settings saves for all seven titles in isolated PostgreSQL.
+- [x] Apply only the staff-title constraint change and verify the installed rule read-only; no live signup or email test.
+
 ## Exact export isolated recovery verification, 2026-12-04
 - [x] Download only the founder-identified private export; verify 909,349 bytes and SHA256 without exposing content.
 - [x] Restore the explicitly selected public/auth subset into credential-free, network-isolated local PostgreSQL; all supplied application aggregates match and 83 foreign keys are validated.
 - [x] Stop the server, delete sensitive temporary files/database, and record aggregate-only evidence in docs/isolated-export-verification-2026-12-04.md.
-- [ ] Full recovery remains unverified: service schemas/extensions, original roles/grants, managed auth and storage recovery were excluded or untested. Existing restore/approval hold remains; no pending migrations or flags authorized.
+- [ ] Full recovery remains unverified: service schemas/extensions, original roles/grants, managed auth and storage recovery were excluded or untested. Existing restore/approval hold remains except the separately authorized staff-title fix; no other pending migrations or flags authorized.
 
 ## Intelligence Phase 1 isolated pilot verification
 - [x] Exercise the actual specialist handler with mocked auth, database and provider boundaries (32 new tests).
