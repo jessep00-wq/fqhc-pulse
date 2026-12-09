@@ -1,5 +1,9 @@
 # Phase 2 Implementation Roadmap
 
+## Broken shared links, code only
+- [x] Recover malformed readiness tracking paths and legacy blog/newsletter paths with shared permanent redirect rules; add missing-page links.
+- [x] Verify focused tests (24 redirect tests), HTTP 301 responses, preview destinations and automatic build; ready to commit without publishing or changing the restore hold.
+
 ## Seven staff titles, authorized restore-hold exception
 - [x] Test signup profile creation and Settings saves for all seven titles in isolated PostgreSQL.
 - [x] Apply only the staff-title constraint change and verify the installed rule read-only; no live signup or email test.

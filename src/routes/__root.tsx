@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   createRootRouteWithContext,
+  redirect,
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { HelmetProvider } from "react-helmet-async";
@@ -20,6 +21,7 @@ import { PostHogPageView } from "@/components/PostHogPageView";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { initPostHog } from "@/lib/posthog";
 import NotFound from "@/pages/NotFound";
+import { getSharedLinkRedirect } from "@/lib/sharedLinkRedirects";
 
 // Ported from the pre-migration src/main.tsx: PostHog must initialize before
 // the first pageview capture. posthog-js is browser-only, so skip on SSR.
@@ -83,6 +85,10 @@ const ORG_JSON_LD = JSON.stringify({
 });
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: ({ location }) => {
+    const destination = getSharedLinkRedirect(location.pathname, location.searchStr);
+    if (destination) throw redirect({ href: `${destination}${location.hash ? `#${location.hash}` : ""}`, statusCode: 301, replace: true });
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },

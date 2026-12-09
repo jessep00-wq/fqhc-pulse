@@ -26,3 +26,4 @@
 - Specialist browser verification uses the separate `tests/specialist-harness` workspace with synthetic auth/context and test-only service aliases; production panels and flag logic are reused without importing fixture code into the app, preventing shared-database access.
 - Self-serve sells one plan defined in `src/lib/pricingPlans.ts` (`HEALTH_CENTER_PLAN`, `CURRENT_LOOKUP_KEY`); older lookup keys stay in the checkout allowlist and `LEGACY_PLANS` only, so old links and subscriptions keep describing what they charge while the public page never lists them.
 - Test staff-title constraint changes with the existing signup trigger in disposable PGlite; titles never grant account roles, and isolated signup checks must not send live emails.
+- Keep broken shared-link destinations in sharedLinkRedirects.ts, reused by request middleware and root beforeLoad, so direct requests get HTTP 301 and client navigation recovers before not-found renders.
