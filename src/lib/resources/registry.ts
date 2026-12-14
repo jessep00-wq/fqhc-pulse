@@ -20,12 +20,12 @@ export const RESOURCES: Resource[] = [
   {
     slug: "hrsa-qi-qa-requirements-fqhc",
     title: "HRSA QI/QA Requirements for FQHCs: Chapter 10 Explained",
-    seoTitle: "HRSA QI/QA Requirements for FQHCs: Chapter 10 and 2025 SVP",
+    seoTitle: "HRSA QI/QA Requirements for FQHCs (Chapter 10)",
     description:
-      "The 6 things HRSA Chapter 10 requires for FQHC quality improvement, the documents site visit reviewers ask for (including the 5 to 10 chart sample), and what is left to you.",
+      "What HRSA Chapter 10 requires for FQHC QI/QA: the 6 compliance elements, the documents site visit reviewers request, and an 8-question self-check.",
     category: "HRSA & Operational Site Visits",
     published: "2026-08-24",
-    updated: "2026-11-20",
+    updated: "2026-12-14",
     readingMinutes: 11,
     featured: true,
     sections: [
@@ -38,6 +38,9 @@ export const RESOURCES: Resource[] = [
             label: "What HRSA requires, in one paragraph",
             text: "Chapter 10 of the HRSA Compliance Manual requires a board-approved QI/QA policy, a named person overseeing the program, written procedures, clinician-led assessments of patient records at least quarterly, a retrievable health record for every patient, and systems that protect patient information. Reports must reach key management and the board. How often beyond quarterly, which method (PDSA, peer review or another), and who fills the oversight role are your choice.",
           },
+          p(
+            "This guide covers, in order: the six Chapter 10 elements, where the health center has discretion, the documents and 5 to 10 patient record sample reviewers request under Site Visit Protocol Chapter 8, the 2025 protocol changes, how FTCA deeming differs, and an 8-question self-check.",
+          ),
         ],
       },
       {
