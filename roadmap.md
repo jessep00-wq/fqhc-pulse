@@ -1,5 +1,10 @@
 # Phase 2 Implementation Roadmap
 
+## Earlier public lead capture
+- [x] Save readiness contacts before questions without schema changes; show incomplete contacts without scores.
+- [x] Add email checklist callouts to the two HRSA guides; preserve ungated reading and PDSA downloads.
+- [x] Verify isolated submission and unfinished-contact display tests, browser gating/completion/download checks and build; no live records or emails created.
+
 ## Broken shared links, code only
 - [x] Recover malformed readiness tracking paths and legacy blog/newsletter paths with shared permanent redirect rules; add missing-page links.
 - [x] Verify focused tests (24 redirect tests), HTTP 301 responses, preview destinations and automatic build; ready to commit without publishing or changing the restore hold.

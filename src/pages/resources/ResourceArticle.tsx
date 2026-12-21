@@ -7,6 +7,8 @@ import { ArrowRight, ExternalLink, Info } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { getResource, RESOURCES } from "@/lib/resources/registry";
 import { AUTHOR, type ResourceBlock } from "@/lib/resources/types";
+import { HrsaChecklistCallout } from "@/components/HrsaChecklistCallout";
+import { HRSA_GUIDES } from "@/lib/readiness/leadCapture";
 
 function Block({ block }: { block: ResourceBlock }) {
   if (block.type === "h3") {
@@ -63,6 +65,7 @@ export default function ResourceArticle() {
   if (!resource) return <Navigate to="/resources" replace />;
 
   const url = `${BRAND.url}/resources/${resource.slug}`;
+  const checklistSource = HRSA_GUIDES.find((s) => s === resource.slug);
   const related = resource.related
     .map((s) => RESOURCES.find((r) => r.slug === s))
     .filter((r): r is NonNullable<typeof r> => Boolean(r));
@@ -154,6 +157,8 @@ export default function ResourceArticle() {
           </p>
         </header>
 
+        {checklistSource && <div className="max-w-3xl"><HrsaChecklistCallout source={checklistSource} /></div>}
+
         <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="max-w-3xl">
             {resource.sections.map((section) => (
@@ -182,6 +187,8 @@ export default function ResourceArticle() {
                 </div>
               </section>
             )}
+
+            {checklistSource && <HrsaChecklistCallout source={checklistSource} />}
 
             <section className="mt-12 rounded-xl border border-border bg-card p-6">
               <h2 className="text-lg font-semibold text-foreground">{resource.cta.label}</h2>
