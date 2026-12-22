@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { PublicPageLayout } from "@/components/PublicPageLayout";
-import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Mail, RefreshCw, Loader2 } from "lucide-react";
@@ -75,12 +74,6 @@ export default function StoreSuccess() {
 
   return (
     <PublicPageLayout backTo={{ label: "Back to store", href: "/store" }}>
-      <SEO
-        title="Thanks for your purchase"
-        description="Your MeasureWise templates are ready to download."
-        canonical="https://measurewise.org/store/success"
-      />
-
       <section className="max-w-2xl mx-auto px-6 py-16">
         <Card>
           <CardContent className="p-8 space-y-6">

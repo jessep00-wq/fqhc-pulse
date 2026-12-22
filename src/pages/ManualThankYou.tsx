@@ -53,8 +53,6 @@ export default function ManualThankYou() {
   return (
     <div className="min-h-screen bg-[#0F172A] text-[#F8FAFC] flex flex-col">
       <Helmet>
-        <title>Your manual is ready — MeasureWise</title>
-        <meta name="robots" content="noindex" />
         <link
           href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap"
           rel="stylesheet"

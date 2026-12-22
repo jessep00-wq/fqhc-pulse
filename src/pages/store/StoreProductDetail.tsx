@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicPageLayout } from "@/components/PublicPageLayout";
-import { SEO } from "@/components/SEO";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -85,24 +84,6 @@ export default function StoreProductDetail() {
       slimNav
       closingSection={<RelatedProducts products={related} />}
     >
-      <SEO
-        title={`${product.name} — MeasureWise Store`}
-        description={product.short_description ?? product.name}
-        canonical={`https://measurewise.org/store/${product.slug}`}
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: product.name,
-          description: product.short_description,
-          offers: {
-            "@type": "Offer",
-            price: (product.price_cents / 100).toFixed(2),
-            priceCurrency: product.currency.toUpperCase(),
-            availability: "https://schema.org/InStock",
-          },
-        }}
-      />
-
       <article className="max-w-5xl mx-auto px-6 py-10">
         <div className="grid lg:grid-cols-3 gap-10">
           {/* Main */}

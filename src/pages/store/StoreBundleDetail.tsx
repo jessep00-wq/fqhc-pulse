@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicPageLayout } from "@/components/PublicPageLayout";
-import { SEO } from "@/components/SEO";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -142,25 +141,6 @@ export default function StoreBundleDetail() {
 
   return (
     <PublicPageLayout backTo={{ label: "Back to store", href: "/store" }} slimNav>
-      <SEO
-        title={`${bundle.name} — MeasureWise Store`}
-        description={bundle.short_description ?? bundle.name}
-        canonical={`https://measurewise.org/store/bundle/${bundle.slug}`}
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: bundle.name,
-          description: bundle.short_description ?? bundle.name,
-          offers: {
-            "@type": "Offer",
-            price: (bundle.price_cents / 100).toFixed(2),
-            priceCurrency: bundle.currency,
-            availability: "https://schema.org/InStock",
-            url: `https://measurewise.org/store/bundle/${bundle.slug}`,
-          },
-        }}
-      />
-
       <article className="max-w-5xl mx-auto px-6 py-10">
         <div className="grid lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-8">
