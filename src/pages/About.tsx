@@ -1,6 +1,5 @@
 import { Link } from "@/lib/router-compat";
 import { PublicPageLayout } from "@/components/PublicPageLayout";
-import { SEO } from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Award, GraduationCap, Stethoscope, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -18,7 +17,7 @@ const focusAreas = [
   "Operational dashboards and executive reporting",
 ];
 
-const personJsonLd = {
+export const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Jessica Smith",
@@ -36,14 +35,6 @@ const personJsonLd = {
 export default function About() {
   return (
     <PublicPageLayout>
-      <SEO
-        title="About MeasureWise and founder Jessica Smith, BSN"
-        description="MeasureWise is the FQHC quality operations platform from Jessica R. Smith, BSN, linking UDS-aligned PDSA cycles, HRSA docs, and SPC analysis."
-        canonical="https://measurewise.org/about"
-        jsonLd={personJsonLd}
-      />
-
-
       <section className="py-16 px-6 border-b border-border bg-card/30">
         <div className="max-w-4xl mx-auto space-y-4">
           <p className="text-sm font-semibold text-primary uppercase tracking-wide">About the Author</p>
