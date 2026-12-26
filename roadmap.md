@@ -102,3 +102,7 @@ Verification scope: recent public homepage, walkthrough, and template only. Exis
 - [ ] Verify genuine founder and tenant signed-in customer flows: founder preview session unavailable; production test users prohibited.
 - [ ] Verify actual Stripe amount/discount/interval metadata: no accessible verified live billing source, so revenue remains unavailable when metadata is missing.
 - [ ] Resolve whole-project lint backlog outside Sales: broad unrelated edits deferred to preserve customer functionality.
+
+## Funnel audit follow-up (2026-12-26)
+- [x] Homepage top: product preview and trust points above the fold.
+- [ ] Publish so the early email capture, guide checklist forms and new homepage go live.

@@ -4,7 +4,8 @@ import { BRAND } from "@/lib/brand";
 import { useEffect } from "react";
 import { parseAuthLink } from "@/lib/authLinkParams";
 import { PublicPageLayout } from "@/components/PublicPageLayout";
-import { SECURITY_BULLETS, DATA_SCOPE_STATEMENT, CATEGORY_LINE } from "@/lib/siteContent";
+import { SECURITY_BULLETS, DATA_SCOPE_STATEMENT, CATEGORY_LINE, PHI_BOUNDARY_SHORT } from "@/lib/siteContent";
+import { ProductPreview } from "@/components/landing/ProductPreview";
 import { ArrowRight, CheckCircle, X, FileText, FlaskConical, FolderCheck, Shield } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import pdsaTemplate from "@/assets/pdsa-cycle-record.pdf.asset.json";
@@ -41,6 +42,9 @@ const DOES_NOT = [
   "Calculate or submit UDS data",
   "Accept protected health information (PHI)",
 ];
+
+/** Hero trust points. Wording follows the approved claims in siteContent. */
+const TRUST_POINTS = [PHI_BOUNDARY_SHORT, "No BAA offered or required", "Nothing to install or integrate"];
 
 const MEASURE_PILLS = ["CMS130", "CMS122", "CMS165", "CMS124", "CMS2", "CMS117", "Prenatal care"];
 
@@ -119,7 +123,7 @@ export default function Landing() {
   }, [navigate]);
 
   const Ctas = () => (
-    <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 justify-center lg:justify-start">
       <Button size="lg" asChild>
         <Link to="/contact?topic=measure-rescue">
           Book a 15-minute Measure Rescue call <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
@@ -134,31 +138,54 @@ export default function Landing() {
   return (
     <PublicPageLayout>
       {/* Hero */}
-      <section className="py-20 md:py-24 px-6">
-        <div className="max-w-4xl mx-auto space-y-7 text-center lg:text-left">
-          <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary uppercase tracking-wide">
-            MeasureWise for FQHC quality teams
-          </span>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground leading-[1.1]">
-            {CATEGORY_LINE.charAt(0).toUpperCase() + CATEGORY_LINE.slice(1)}: one clean record for every
-            improvement cycle
-          </h1>
+      <section className="py-10 md:py-12 px-6">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-10 lg:gap-12 items-center">
+          <div className="space-y-6 text-center lg:text-left">
+            <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary uppercase tracking-wide">
+              MeasureWise for FQHC quality teams
+            </span>
+            <h1 className="text-3xl md:text-4xl xl:text-5xl font-extrabold tracking-tight text-foreground leading-[1.1]">
+              {CATEGORY_LINE.charAt(0).toUpperCase() + CATEGORY_LINE.slice(1)}: one clean record for every
+              improvement cycle
+            </h1>
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              Your reporting tools tell you where performance sits. MeasureWise is where you manage what
+              happens next.
+            </p>
+            <Ctas />
+            <div className="space-y-3" role="group" aria-label="Data scope">
+              <p className="text-sm font-medium text-foreground">{DATA_SCOPE_STATEMENT}</p>
+              <ul className="flex flex-wrap gap-2 justify-center lg:justify-start">
+                {TRUST_POINTS.map((t) => (
+                  <li
+                    key={t}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-foreground"
+                  >
+                    <Shield className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <ProductPreview />
+        </div>
+      </section>
+
+      {/* The problem */}
+      <section className="py-14 px-6 border-t border-border" aria-label="The problem MeasureWise solves">
+        <div className="max-w-4xl mx-auto space-y-6">
           <blockquote className="border-l-4 border-primary/40 pl-4 text-lg italic text-foreground/80 text-left">
             "We have quality work happening everywhere, and I cannot produce one clean record showing
             what we tried, who owned it, whether it worked, and what we decided."
           </blockquote>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Your reporting tools tell you where performance sits. MeasureWise is where you manage what
-            happens next. The rate, the gap list, and the providers off pace are useful. They are not a
+            The rate, the gap list, and the providers off pace are useful. They are not a
             quality program. MeasureWise is where you document the intervention, assign the work, study
             whether it moved the measure, record the decision, and keep the evidence for QI committee,
             board review, and HRSA preparation.
           </p>
-          <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm font-medium text-foreground">
-            {DATA_SCOPE_STATEMENT}
-          </p>
-          <Ctas />
-          <ul className="flex flex-wrap gap-2 justify-center lg:justify-start pt-2" aria-label="Example measures teams track">
+          <ul className="flex flex-wrap gap-2" aria-label="Example measures teams track">
             {MEASURE_PILLS.map((m) => (
               <li key={m} className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-foreground">
                 {m}
