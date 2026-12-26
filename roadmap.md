@@ -105,4 +105,4 @@ Verification scope: recent public homepage, walkthrough, and template only. Exis
 
 ## Funnel audit follow-up (2026-12-26)
 - [x] Homepage top: product preview and trust points above the fold.
-- [ ] Publish so the early email capture, guide checklist forms and new homepage go live.
+- [x] Publish so the early email capture, guide checklist forms and new homepage go live.
