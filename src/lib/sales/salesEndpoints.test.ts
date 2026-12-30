@@ -38,6 +38,8 @@ import {
   mutateSales,
   getApprovedOutreach,
   promoteSalesLead,
+  getOutreachStatus,
+  sendApprovedOutreach,
 } from "./sales.functions";
 const endpoints = [
   getSalesInbound,
@@ -45,6 +47,8 @@ const endpoints = [
   mutateSales,
   getApprovedOutreach,
   promoteSalesLead,
+  getOutreachStatus,
+  sendApprovedOutreach,
 ];
 const inputs = [
   undefined,
@@ -59,6 +63,13 @@ const inputs = [
   {
     source: "contact_submissions",
     sourceId: "11111111-1111-1111-1111-111111111111",
+  },
+  undefined,
+  {
+    id: "11111111-1111-1111-1111-111111111111",
+    revision: "2026-12-30T00:00:00Z",
+    to: "a@example.org",
+    address: "PO Box 1, Fulton, MS",
   },
 ];
 type EndpointCall = (input: {

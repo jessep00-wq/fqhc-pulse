@@ -47,6 +47,7 @@ export const settingsSchema = z
       })
       .strict(),
     checklist: z.record(z.boolean()),
+    outreachAddress: z.string().trim().max(300).default(""),
   })
   .strict();
 export const salesRowSchemas = {

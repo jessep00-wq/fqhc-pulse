@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { createSalesClient } from "@/lib/sales/salesClient";
 import {
   getSalesAccounts,
+  getOutreachStatus,
   getSalesInbound,
   mutateSales,
 } from "@/lib/sales/sales.functions";
@@ -97,6 +98,13 @@ export function useSettings() {
 export function useInbound() {
   const fn = useServerFn(getSalesInbound);
   return useQuery({ queryKey: [...KEY, "inbound"], queryFn: () => fn() });
+}
+export function useOutreachStatus() {
+  const fn = useServerFn(getOutreachStatus);
+  return useQuery({
+    queryKey: [...KEY, "outreach-status"],
+    queryFn: () => fn(),
+  });
 }
 export function useAccounts() {
   const fn = useServerFn(getSalesAccounts);

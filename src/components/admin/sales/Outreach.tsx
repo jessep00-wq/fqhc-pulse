@@ -1,7 +1,26 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getApprovedOutreach } from "@/lib/sales/sales.functions";
-import { Copy, Download } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getApprovedOutreach,
+  sendApprovedOutreach,
+} from "@/lib/sales/sales.functions";
+import {
+  DELIVERY_UNCONFIRMED,
+  OUTREACH_DAILY_LIMIT,
+  OUTREACH_FROM,
+  outreachBody,
+} from "@/lib/sales/outreachEmail";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Copy, Download, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +37,9 @@ import {
   downloadCsv,
   fieldClass,
   useContacts,
+  KEY,
   useDrafts,
+  useOutreachStatus,
   useProspects,
   useSalesWrite,
   type Draft,
@@ -29,8 +50,12 @@ const STATUS_LABEL: Record<string, string> = {
   in_review: "In review",
   approved: "Approved",
   rejected: "Rejected",
-  sent: "Recorded as sent",
+  sent: "Sent",
 };
+
+// An email that may already have gone out must not be exported and sent again.
+const isExportable = (d: Draft) =>
+  canExport(d) && d.rejected_reason !== DELIVERY_UNCONFIRMED;
 
 export function Outreach() {
   const { data: drafts = [], isLoading } = useDrafts();
@@ -47,7 +72,7 @@ export function Outreach() {
     try {
       const ok = await approvedFn({
         data: {
-          ids: drafts.filter((d) => d.status === "approved").map((d) => d.id),
+          ids: drafts.filter(isExportable).map((d) => d.id),
         },
       });
       downloadCsv(
@@ -72,10 +97,12 @@ export function Outreach() {
   return (
     <div className="space-y-4">
       <p className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
-        Nothing here is ever sent automatically. Approve a draft, copy or export
-        it, send it yourself, then record it as sent. Trial and lead follow-up
-        emails keep running separately.
+        Emails go out from {OUTREACH_FROM} only when you confirm each one, up to{" "}
+        {OUTREACH_DAILY_LIMIT} in 24 hours. You can also approve, copy and send a
+        message yourself. Trial and lead follow-up emails keep running
+        separately.
       </p>
+      <SenderStatus />
       <div className="flex flex-col gap-2 sm:flex-row">
         <select
           aria-label="Status filter"
@@ -93,7 +120,7 @@ export function Outreach() {
         <Button
           variant="outline"
           onClick={exportApproved}
-          disabled={!drafts.some((d) => d.status === "approved")}
+          disabled={!drafts.some(isExportable)}
         >
           <Download className="mr-2 h-4 w-4" />
           Export approved
@@ -114,6 +141,7 @@ export function Outreach() {
             key={d.id}
             d={d}
             org={name(d)}
+            to={contact(d)?.email ?? null}
             contactLabel={
               contact(d)
                 ? `${contact(d)?.full_name}${contact(d)?.email ? ` <${contact(d)?.email}>` : ""}`
@@ -126,13 +154,39 @@ export function Outreach() {
   );
 }
 
+function sendBlocker(status: ReturnType<typeof useOutreachStatus>) {
+  const s = status.data;
+  if (status.isPending) return "Checking your mailbox…";
+  if (!s) return "Sending could not be checked. Reload to try again.";
+  if (!s.mailbox)
+    return `Sending is off until the ${OUTREACH_FROM} mailbox is connected.`;
+  if (!s.address)
+    return "Sending is off until you add your mailing address in Setup.";
+  if (s.sentToday >= OUTREACH_DAILY_LIMIT)
+    return `Daily limit reached: ${OUTREACH_DAILY_LIMIT} emails in 24 hours.`;
+  return null;
+}
+
+function SenderStatus() {
+  const status = useOutreachStatus();
+  const blocker = sendBlocker(status);
+  return (
+    <p role="status" className="text-sm text-muted-foreground">
+      {blocker ??
+        `Ready to send. ${status.data?.sentToday ?? 0} of ${OUTREACH_DAILY_LIMIT} emails used in the last 24 hours.`}
+    </p>
+  );
+}
+
 function DraftCard({
   d,
   org,
+  to,
   contactLabel,
 }: {
   d: Draft;
   org: string;
+  to: string | null;
   contactLabel: string;
 }) {
   const supabase = useSalesClient();
@@ -167,6 +221,26 @@ function DraftCard({
     setSubject(d.subject ?? "");
     setBody(d.body);
   }, [d.updated_at, d.subject, d.body]);
+  const status = useOutreachStatus();
+  const blocker = sendBlocker(status);
+  const address = status.data?.address ?? "";
+  const unconfirmed =
+    d.status !== "sent" && d.rejected_reason === DELIVERY_UNCONFIRMED;
+  const [confirming, setConfirming] = useState(false);
+  const qc = useQueryClient();
+  const sendFn = useServerFn(sendApprovedOutreach);
+  const send = useMutation({
+    mutationFn: async () => {
+      if (!to) throw new Error("Choose an email recipient first");
+      return sendFn({ data: { id: d.id, revision: d.updated_at, to, address } });
+    },
+    onSuccess: () => toast.success(`Email sent to ${to}`),
+    onError: (e: Error) => toast.error(e.message),
+    onSettled: () => {
+      setConfirming(false);
+      return qc.invalidateQueries({ queryKey: KEY });
+    },
+  });
   const copy = async () => {
     try {
       const [stored] = await approvedFn({ data: { ids: [d.id] } });
@@ -229,7 +303,53 @@ function DraftCard({
             Rejected: {d.rejected_reason}
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
+        {unconfirmed && (
+          <div role="alert" className="space-y-2 text-sm text-destructive">
+            <p>{DELIVERY_UNCONFIRMED}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={setStatus.isPending}
+                onClick={() =>
+                  setStatus.mutate({ status: "sent", rejected_reason: null })
+                }
+              >
+                It was sent
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={setStatus.isPending}
+                onClick={() =>
+                  setStatus.mutate({ status: "draft", rejected_reason: null })
+                }
+              >
+                It was not sent
+              </Button>
+            </div>
+          </div>
+        )}
+        <div className={unconfirmed ? "hidden" : "flex flex-wrap gap-2"}>
+          {d.channel === "email" &&
+            ["draft", "in_review", "approved"].includes(d.status) && (
+              <Button
+                size="sm"
+                disabled={
+                  !!blocker ||
+                  !to ||
+                  !d.subject?.trim() ||
+                  dirty ||
+                  send.isPending ||
+                  setStatus.isPending ||
+                  save.isPending
+                }
+                onClick={() => setConfirming(true)}
+              >
+                <Send className="mr-1 h-3 w-3" />
+                Approve and send
+              </Button>
+            )}
           {d.status !== "sent" && (
             <Button
               size="sm"
@@ -253,6 +373,7 @@ function DraftCard({
           {(d.status === "draft" || d.status === "in_review") && (
             <Button
               size="sm"
+              variant="outline"
               disabled={dirty || setStatus.isPending || save.isPending}
               onClick={() => setStatus.mutate({ status: "approved" })}
             >
@@ -306,6 +427,32 @@ function DraftCard({
             </span>
           )}
         </div>
+        <AlertDialog open={confirming} onOpenChange={setConfirming}>
+          <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Send this email now?</AlertDialogTitle>
+              <AlertDialogDescription>
+                It goes out right away and cannot be recalled.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="min-w-0 space-y-1 break-words text-sm">
+              <p>From: {OUTREACH_FROM}</p>
+              <p>To: {to}</p>
+              <p>Subject: {d.subject}</p>
+              <p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-md border p-3">
+                {outreachBody(d.body, address)}
+              </p>
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={send.isPending}>
+                Cancel
+              </AlertDialogCancel>
+              <Button disabled={send.isPending} onClick={() => send.mutate()}>
+                {send.isPending ? "Sending…" : "Send now"}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );

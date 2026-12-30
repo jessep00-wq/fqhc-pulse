@@ -1,5 +1,10 @@
 # Phase 2 Implementation Roadmap
 
+## Founder-confirmed outreach sending
+- [x] Approve and send with confirmation, 20 per 24 hours, opt-out checks and unknown-delivery lock; no database change.
+- [ ] Waiting on founder: a real mailbox for jessica@measurewise.org (forwarding only today), then connect it to this project.
+- [ ] Waiting on founder: street address or PO box for the email footer, saved in Sales Setup.
+
 ## Earlier public lead capture
 - [x] Save readiness contacts before questions without schema changes; show incomplete contacts without scores.
 - [x] Add email checklist callouts to the two HRSA guides; preserve ungated reading and PDSA downloads.

@@ -74,8 +74,8 @@ export function SalesCommandCenter({
       <div>
         <h1 className="text-2xl font-bold">Sales Command Center</h1>
         <p className="text-sm text-muted-foreground">
-          Private to founder admins. Real records only. Nothing is sent from
-          here.
+          Private to founder admins. Real records only. Outreach is sent only
+          when you confirm it.
         </p>
       </div>
       <Tabs value={current} onValueChange={onTab}>

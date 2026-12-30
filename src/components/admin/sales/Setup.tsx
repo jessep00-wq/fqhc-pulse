@@ -208,6 +208,29 @@ export function Setup() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Outreach mailing address</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Label htmlFor="outreach-address">Street address or PO box</Label>
+          <Input
+            id="outreach-address"
+            maxLength={300}
+            placeholder="Street or PO box, city, state, ZIP"
+            value={s.outreachAddress}
+            onChange={(e) => setS({ ...s, outreachAddress: e.target.value })}
+          />
+          <p className="text-xs text-muted-foreground">
+            Shown at the bottom of every outreach email, as US email law
+            requires.
+          </p>
+          <Button onClick={() => save.mutate(s)} disabled={save.isPending}>
+            Save mailing address
+          </Button>
+        </CardContent>
+      </Card>
+
       <ImportCard />
       <SuppressionCard />
     </div>

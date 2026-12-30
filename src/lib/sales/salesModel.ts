@@ -184,6 +184,7 @@ export interface SalesSettings {
     demos: number;
   };
   checklist: Record<string, boolean>;
+  outreachAddress: string;
 }
 export const LAUNCH_CHECKLIST = [
   "Stripe live mode confirmed with one real test purchase refunded",
@@ -207,6 +208,7 @@ export const DEFAULT_SETTINGS: SalesSettings = {
     demos: 1,
   },
   checklist: {},
+  outreachAddress: "",
 };
 export function mergeSettings(
   v: Partial<SalesSettings> | null | undefined,
@@ -221,6 +223,7 @@ export function mergeSettings(
     targets: { ...DEFAULT_SETTINGS.targets, ...(v?.targets ?? {}) },
     weekly: { ...DEFAULT_SETTINGS.weekly, ...(v?.weekly ?? {}) },
     checklist: v?.checklist ?? {},
+    outreachAddress: v?.outreachAddress ?? "",
   };
 }
 export function annualDiscountPct(

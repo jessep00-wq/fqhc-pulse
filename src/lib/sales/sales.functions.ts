@@ -55,6 +55,43 @@ export const getApprovedOutreach = createServerFn({ method: "POST" })
     ]);
   });
 
+export const getOutreachStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertFounder(context.supabase, context.userId);
+    const { gmailMailer } = await import("./outreachMailer.server");
+    const { outreachStatus } = await import("./outreachSend.server");
+    return outreachStatus(context.supabase, gmailMailer());
+  });
+
+export const sendApprovedOutreach = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        revision: z.string().datetime({ offset: true }),
+        to: z.string().trim().email().max(320),
+        address: z.string().min(1).max(300),
+      })
+      .strict()
+      .parse(input),
+  )
+  .handler(async ({ context, data }) => {
+    await assertFounder(context.supabase, context.userId);
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
+    const { gmailMailer } = await import("./outreachMailer.server");
+    const { sendOutreach } = await import("./outreachSend.server");
+    return sendOutreach(
+      context.supabase,
+      supabaseAdmin,
+      context.userId,
+      data,
+      gmailMailer(),
+    );
+  });
+
 export const promoteSalesLead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>

@@ -7,6 +7,10 @@ import {
   exportOutreach,
 } from "../../src/lib/sales/salesOperations.server";
 import { loadAccounts, loadInbound } from "../../src/lib/sales/sales.server";
+import {
+  outreachStatus,
+  sendOutreach,
+} from "../../src/lib/sales/outreachSend.server";
 import { z } from "zod";
 import { loadWorkforce } from "../../src/lib/workforce/workforce.server";
 import { readFileSync } from "node:fs";
@@ -24,6 +28,17 @@ INSERT INTO organizations(id,name,created_at) VALUES('33333333-3333-3333-3333-33
 INSERT INTO subscriptions(organization_id,plan,status,environment,stripe_subscription_id,stripe_price_id,current_period_end,updated_at) VALUES('33333333-3333-3333-3333-333333333333','solo','active','live','sub_fixture','unknown_fixture',now()+interval '10 days',now());`);
 await asRole(db, "authenticated", FOUNDER);
 let failRead = false;
+// No provider exists here: the fixture mailbox only records what would be sent.
+let mailbox = false;
+let outcome: "sent" | "refused" | "unknown" = "sent";
+let sends = 0;
+const mailer = {
+  ready: async () => mailbox,
+  send: async () => {
+    sends++;
+    return outcome;
+  },
+};
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 8092,
@@ -75,7 +90,15 @@ const server = Bun.serve({
           client,
           z.array(z.string().uuid()).parse(body["ids"]),
         );
-      else if (path === "/promote") {
+      else if (path === "/outreach-status")
+        result = await outreachStatus(client, mailer);
+      else if (path === "/send")
+        result = await sendOutreach(client, client, FOUNDER, body as never, mailer);
+      else if (path === "/fixture-mailbox") {
+        mailbox = body["on"] === true;
+        outcome = (body["outcome"] as typeof outcome) ?? "sent";
+        result = { sends };
+      } else if (path === "/promote") {
         const { data, error } = await client.rpc(
           "sales_promote_inbound" as never,
           { p_source: body.source, p_source_id: body.sourceId } as never,
